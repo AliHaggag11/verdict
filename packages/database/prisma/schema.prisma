@@ -1,0 +1,744 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// USER & AUTHENTICATION
+// ============================================================================
+
+model User {
+  id                   String            @id @default(cuid())
+  email                String            @unique
+  passwordHash         String
+  name                 String
+  role                 Role              @default(FOUNDER)
+  projects             Project[]
+  expertReviews        ExpertReview[]    @relation("ExpertReviews")
+  refreshTokens        RefreshToken[]
+  notifications        Notification[]
+  ownedWorkspaces      Workspace[]       @relation("WorkspaceOwner")
+  workspaceMemberships WorkspaceMember[]
+  comments             Comment[]
+  activities           Activity[]
+  projectVersions      ProjectVersion[]
+  workspaceInvitations WorkspaceInvitation[]
+  expertProfile        ExpertProfile?
+  expertBookings       ExpertBooking[]   @relation("ExpertBookings")
+  assignedTasks        Task[]
+  forumPosts           ForumPost[]
+  forumReplies         ForumReply[]
+
+  // Profile Fields
+  bio                  String?
+  twitterUrl           String?
+  linkedinUrl          String?
+  websiteUrl           String?
+
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
+}
+
+model PendingUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String?
+  token        String   @unique
+  role         Role     @default(FOUNDER)
+  expiresAt    DateTime
+  createdAt    DateTime @default(now())
+}
+
+model RefreshToken {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+enum Role {
+  FOUNDER
+  ADMIN
+  EXPERT
+}
+
+// ============================================================================
+// PROJECT - Core entity that ties everything together
+// ============================================================================
+
+model Project {
+  id              String                     @id @default(cuid())
+  userId          String
+  user            User                       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspaceId     String?
+  workspace       Workspace?                 @relation(fields: [workspaceId], references: [id])
+  name            String
+  rawIdea         String                     @db.Text
+  targetCustomer  String?                    @db.Text
+  industry        String?
+  constraints     String?                    @db.Text
+  revenueIntent   String?                    @db.Text
+  status          ProjectStatus              @default(DRAFT)
+  recommendation  Recommendation?
+  tags            String[]                   @default([])
+  verdictScore    Int?
+  shareToken      String?                    @unique
+  ideaAnalysis    IdeaAnalysis?
+  competitors     Competitor[]
+  differentiation DifferentiationAssessment?
+  prd             PRD?
+  interviews      Interview[]
+  costEstimate    CostEstimate?
+  decisionLogs    DecisionLog[]
+  expertReviews   ExpertReview[]
+  comments        Comment[]
+  activities      Activity[]
+  versions        ProjectVersion[]
+  featureMatrix   FeatureMatrix?
+  financialModel  FinancialModel?
+  surveys         Survey[]
+  themes          Theme[]
+  expertBookings  ExpertBooking[]
+  milestones      Milestone[]
+  tasks           Task[]
+  progressReports ProgressReport[]
+  pitchDecks      PitchDeck[]
+  onePager        OnePager?
+  publicProject   PublicProject?
+  createdAt       DateTime                   @default(now())
+  updatedAt       DateTime                   @updatedAt
+
+  @@index([userId])
+  @@index([workspaceId])
+}
+
+model WorkspaceInvitation {
+  id          String   @id @default(cuid())
+  workspaceId String
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  email       String
+  role        WorkspaceRole @default(MEMBER)
+  invitedBy   String
+  inviter     User     @relation(fields: [invitedBy], references: [id])
+  token       String   @unique @default(cuid())
+  expiresAt   DateTime
+  createdAt   DateTime @default(now())
+
+  @@unique([workspaceId, email])
+  @@index([email])
+  @@index([token])
+}
+
+enum ProjectStatus {
+  DRAFT
+  ANALYZING
+  VALIDATED
+  NEEDS_WORK
+  STOPPED
+  COMPLETE
+}
+
+enum Recommendation {
+  PROCEED
+  VALIDATE
+  STOP
+}
+
+// ============================================================================
+// DOMAIN 1: IDEA INTERROGATION
+// ============================================================================
+
+model IdeaAnalysis {
+  id                String   @id @default(cuid())
+  projectId         String   @unique
+  project           Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  structuredProblem String   @db.Text
+  targetUser        String   @db.Text
+  proposedSolution  String   @db.Text
+  assumptions       Json // Array of {assumption, tested: boolean}
+  risks             Json // Array of {risk, severity, mitigation}
+  confidenceScore   Int // 0-100
+  weaknesses        Json // Array of weakness flags with explanations
+  aiReasoning       String   @db.Text
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+// ============================================================================
+// DOMAIN 2: COMPETITOR ANALYSIS
+// ============================================================================
+
+model Competitor {
+  id             String   @id @default(cuid())
+  projectId      String
+  project        Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name           String
+  website        String?
+  description    String   @db.Text
+  pricing        String?
+  features       Json // Array of {feature, category: "table-stakes"|"differentiator"|"marketing-only"}
+  strengths      Json // Array of strengths
+  weaknesses     Json // Array of weaknesses
+  marketPosition String?  @db.Text
+  threatLevel    String? // "low" | "medium" | "high"
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  intelligence   CompetitorIntelligence?
+}
+
+// ============================================================================
+// DOMAIN 3: DIFFERENTIATION EVALUATION
+// ============================================================================
+
+model DifferentiationAssessment {
+  id                    String              @id @default(cuid())
+  projectId             String              @unique
+  project               Project             @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  differentiationType   DifferentiationType
+  explanation           String              @db.Text
+  isWeak                Boolean
+  warningMessage        String?             @db.Text
+  sustainabilityScore   Int // 0-100 - how long can this differentiation last
+  competitiveAdvantages Json // Array of advantages
+  aiReasoning           String              @db.Text
+  createdAt             DateTime            @default(now())
+  updatedAt             DateTime            @updatedAt
+}
+
+enum DifferentiationType {
+  TECHNICAL // Hard to replicate tech advantage
+  OPERATIONAL // Process/execution advantage
+  EMOTIONAL // Brand/trust advantage
+  NETWORK // Network effects
+  NONE // No real differentiation - execution only
+}
+
+// ============================================================================
+// DOMAIN 4: PRD GENERATION
+// ============================================================================
+
+model PRD {
+  id                String   @id @default(cuid())
+  projectId         String   @unique
+  project           Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  goals             Json // Array of {goal, confidence, riskNotes}
+  nonGoals          Json // Array of {item, reason}
+  mvpScope          Json // Array of {feature, priority, effort, confidence}
+  assumptions       Json // Array of {assumption, validated, validationMethod}
+  validationSteps   Json // Array of {step, method, successCriteria}
+  whatNotToBuild    Json // Array of {feature, reason}
+  overallConfidence Int // 0-100
+  aiReasoning       String   @db.Text
+  version           Int      @default(1)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+// ============================================================================
+// DOMAIN 5: USER INTERVIEW ENGINE
+// ============================================================================
+
+model Interview {
+  id              String       @id @default(cuid())
+  projectId       String
+  project         Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  targetPersona   String       @db.Text
+  script          String       @db.Text
+  questionsCount  Int
+  leadingWarnings Json // Array of {question, warning, suggestion}
+  objectives      Json // Array of interview objectives
+  transcripts     Transcript[]
+  themes          Theme[]
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+}
+
+model Transcript {
+  id          String    @id @default(cuid())
+  interviewId String
+  interview   Interview @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+  content     String    @db.Text
+  signals     Json // Extracted positive signals
+  noise       Json // Filtered noise - things that don't matter
+  keyInsights Json // Array of actionable insights
+  redFlags    Json // Concerning patterns
+  aiAnalysis  String    @db.Text
+  createdAt   DateTime  @default(now())
+}
+
+// ============================================================================
+// DOMAIN 6: COST & COMPLEXITY ESTIMATION
+// ============================================================================
+
+model CostEstimate {
+  id                 String   @id @default(cuid())
+  projectId          String   @unique
+  project            Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  engineeringTimeMin Int // in weeks
+  engineeringTimeMax Int // in weeks
+  requiredSeniority  String // "junior" | "mid" | "senior" | "principal" | "mixed"
+  teamSize           Int // recommended team size
+  hiddenComplexity   Json // Array of {item, impact, explanation}
+  maintenanceBurden  String   @db.Text
+  scopeWarnings      Json // Array of {warning, recommendation}
+  costRangeMin       Int // in USD
+  costRangeMax       Int // in USD
+  techStack          Json // Recommended technologies
+  aiReasoning        String   @db.Text
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+// ============================================================================
+// DOMAIN 7: DECISION HISTORY
+// ============================================================================
+
+model DecisionLog {
+  id           String   @id @default(cuid())
+  projectId    String
+  project      Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  action       String // e.g., "ANALYZED_IDEA", "ADDED_COMPETITOR", "GENERATED_PRD"
+  description  String   @db.Text
+  reasoning    String?  @db.Text
+  outcome      String?
+  confidence   Int? // Decision confidence at time of action
+  dataSnapshot Json? // Snapshot of relevant data at decision time
+  createdAt    DateTime @default(now())
+}
+
+// ============================================================================
+// DOMAIN 8: EXPERT REVIEW (Human-in-the-loop)
+// ============================================================================
+
+model ExpertReview {
+  id             String       @id @default(cuid())
+  projectId      String
+  project        Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  expertId       String
+  expert         User         @relation("ExpertReviews", fields: [expertId], references: [id])
+  status         ReviewStatus @default(PENDING)
+  priority       String       @default("normal") // "low" | "normal" | "high" | "urgent"
+  requestNote    String?      @db.Text
+  feedback       String?      @db.Text
+  rating         Int? // 1-5
+  strengths      Json? // Expert-identified strengths
+  concerns       Json? // Expert-identified concerns
+  recommendation String? // Expert's proceed/validate/stop recommendation
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
+enum ReviewStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  REJECTED
+}
+
+// Expert Marketplace Models
+model ExpertProfile {
+  id              String   @id @default(cuid())
+  userId          String   @unique
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  specializations String[] @default([]) // B2B_SAAS, HARDWARE, etc.
+  hourlyRate      Float    @default(0)
+  bio             String   @db.Text
+  linkedinUrl     String?
+  calendarUrl     String?  // Cal.com link
+  rating          Float?   @default(0)
+  reviewCount     Int      @default(0)
+  totalEarnings   Float    @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model ExpertBooking {
+  id          String   @id @default(cuid())
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  expertId    String
+  expert      User     @relation("ExpertBookings", fields: [expertId], references: [id])
+  type        String   // REVIEW, VIDEO_CALL
+  price       Float
+  status      BookingStatus @default(PENDING)
+  scheduledAt DateTime?
+  completedAt DateTime?
+  paymentId   String?  // Stripe payment intent ID
+  rating      ExpertRating?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([projectId])
+  @@index([expertId])
+}
+
+model ExpertRating {
+  id        String   @id @default(cuid())
+  bookingId String   @unique
+  booking   ExpertBooking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  rating    Int      // 1-5 stars
+  feedback  String?  @db.Text
+  createdAt DateTime @default(now())
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+}
+
+// ============================================================================
+// NOTIFICATIONS
+// ============================================================================
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String // EMAIL_ANALYSIS_COMPLETE, EXPERT_REVIEW_READY, etc.
+  title     String
+  message   String   @db.Text
+  link      String? // Deep link to relevant page
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, read])
+}
+
+// ============================================================================
+// PHASE 2: COLLABORATION & SHARING
+// ============================================================================
+
+// Workspaces for team collaboration
+model Workspace {
+  id         String            @id @default(cuid())
+  name       String
+  ownerId    String
+  owner      User              @relation("WorkspaceOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  members    WorkspaceMember[]
+  invitations WorkspaceInvitation[]
+  projects   Project[]
+  activities Activity[]
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+
+  @@index([ownerId])
+}
+
+model WorkspaceMember {
+  id          String        @id @default(cuid())
+  workspaceId String
+  workspace   Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role        WorkspaceRole @default(MEMBER)
+  joinedAt    DateTime      @default(now())
+
+  @@unique([workspaceId, userId])
+  @@index([userId])
+  @@index([workspaceId])
+}
+
+enum WorkspaceRole {
+  OWNER
+  ADMIN
+  MEMBER
+}
+
+// Comments with @mentions
+model Comment {
+  id        String         @id @default(cuid())
+  projectId String
+  project   Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User           @relation(fields: [userId], references: [id])
+  section   CommentSection
+  content   String         @db.Text
+  mentions  String[]       @default([]) // User IDs
+  parentId  String?
+  parent    Comment?       @relation("CommentReplies", fields: [parentId], references: [id])
+  replies   Comment[]      @relation("CommentReplies")
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  @@index([projectId, section])
+  @@index([userId])
+}
+
+enum CommentSection {
+  IDEA_ANALYSIS
+  DIFFERENTIATION
+  PRD
+  COST_ESTIMATE
+  COMPETITORS
+  INTERVIEWS
+  GENERAL
+}
+
+// Activity feed
+model Activity {
+  id          String       @id @default(cuid())
+  workspaceId String?
+  workspace   Workspace?   @relation(fields: [workspaceId], references: [id])
+  projectId   String
+  project     Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User         @relation(fields: [userId], references: [id])
+  type        ActivityType
+  metadata    Json // Flexible data for different activity types
+  createdAt   DateTime     @default(now())
+
+  @@index([projectId, createdAt])
+  @@index([workspaceId, createdAt])
+}
+
+enum ActivityType {
+  PROJECT_CREATED
+  ANALYSIS_COMPLETED
+  COMMENT_ADDED
+  MEMBER_INVITED
+  EXPERT_REVIEW_REQUESTED
+  VERDICT_SCORE_UPDATED
+  PROJECT_SHARED
+  VERSION_RESTORED
+}
+
+// Version history
+model ProjectVersion {
+  id          String   @id @default(cuid())
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  snapshot    Json // Full project state snapshot
+  changedBy   String
+  user        User     @relation(fields: [changedBy], references: [id])
+  changeType  String // ANALYSIS_UPDATE, PRD_UPDATE, MANUAL_SAVE
+  description String?
+  createdAt   DateTime @default(now())
+
+  @@index([projectId, createdAt])
+}
+
+// ============================================================================
+// PHASE 3: MARKET INTELLIGENCE
+// ============================================================================
+
+model CompetitorIntelligence {
+  id              String   @id @default(cuid())
+  competitorId    String   @unique
+  competitor      Competitor @relation(fields: [competitorId], references: [id], onDelete: Cascade)
+  githubStats     Json?    // { stars: number, forks: number, lastCommit: string }
+  phData          Json?    // { votes: number, comments: number, rank: number }
+  hnMentions      Json?    // Array of { title, url, points, num_comments, created_at }
+  lastUpdated     DateTime @default(now())
+}
+
+model FeatureMatrix {
+  id           String   @id @default(cuid())
+  projectId    String   @unique
+  project      Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  features     Json     // { featureName: { competitor1: boolean, competitor2: boolean, us: boolean } }
+  explanation  String?  @db.Text
+  generatedAt  DateTime @default(now())
+}
+
+// ============================================================================
+// PHASE 4: FINANCIAL MODELING
+// ============================================================================
+
+model FinancialModel {
+  id                String   @id @default(cuid())
+  projectId         String   @unique
+  project           Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  
+  // Revenue assumptions
+  monthlyPrice      Float?
+  conversionRate    Float?
+  churnRate         Float?
+  
+  // Cost assumptions
+  cac               Float?
+  ltv               Float?
+  monthlyBurn       Float?
+  
+  // Funding/Financials
+  initialInvestment Float?   @default(0)
+  targetMarketSize  Float?
+  
+  // Projections
+  projections       Json?    // Array of { month: number, revenue: number, cumulativeCash: number, users: number }
+  
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+// ============================================================================
+// PHASE 5: USER RESEARCH & SURVEY ENGINE
+// ============================================================================
+
+model Theme {
+  id          String   @id @default(cuid())
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  interviewId String?
+  interview   Interview? @relation(fields: [interviewId], references: [id], onDelete: SetNull)
+  name        String
+  description String   @db.Text
+  mentions    Int      @default(1)
+  sentiment   Float    // -1 (negative) to 1 (positive)
+  quotes      Json?    // Array of { text: string, context: string }
+  extractedAt DateTime @default(now())
+}
+
+model Survey {
+  id          String   @id @default(cuid())
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title       String
+  description String?  @db.Text
+  questions   Json     // Array of { id, type: "multiple-choice"|"text"|"rating", question, options: string[] }
+  isActive    Boolean  @default(true)
+  responses   SurveyResponse[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model SurveyResponse {
+  id        String   @id @default(cuid())
+  surveyId  String
+  survey    Survey   @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+  answers   Json     // Map of { questionId: answerValue }
+  metadata  Json?    // { browser, device, submissionTime }
+  createdAt DateTime @default(now())
+}
+
+// ============================================================================
+// PHASE 7: EXECUTION TRACKING
+// ============================================================================
+
+model Milestone {
+  id          String   @id @default(cuid())
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title       String
+  description String?  @db.Text
+  dueDate     DateTime?
+  status      String   @default("PENDING") // PENDING, IN_PROGRESS, COMPLETED
+  tasks       Task[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@index([projectId])
+}
+
+model Task {
+  id          String   @id @default(cuid())
+  milestoneId String?
+  milestone   Milestone? @relation(fields: [milestoneId], references: [id], onDelete: SetNull)
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title       String
+  description String?  @db.Text
+  status      String   @default("TODO") // TODO, IN_PROGRESS, DONE, BLOCKED
+  priority    String   @default("medium") // low, medium, high
+  assigneeId  String?
+  assignee    User?    @relation(fields: [assigneeId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@index([projectId])
+  @@index([milestoneId])
+  @@index([assigneeId])
+}
+
+model ProgressReport {
+  id              String   @id @default(cuid())
+  projectId       String
+  project         Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  weekEnding      DateTime
+  tasksCompleted  Int
+  tasksPlanned    Int
+  blockers        String[]
+  wins            String[]
+  generatedAt     DateTime @default(now())
+  
+  @@index([projectId])
+}
+
+// ============================================================================
+// PHASE 8: PITCH DECK GENERATOR
+// ============================================================================
+
+model PitchDeck {
+  id          String   @id @default(cuid())
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  template    String   @default("STANDARD") // STANDARD, MINIMAL, BOLD
+  structure   String?  @default("VC")       // VC, ANGEL, ACCELERATOR
+  slides      Json     // Array of { title, content, type, notes }
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([projectId])
+}
+
+model OnePager {
+  id          String   @id @default(cuid())
+  projectId   String   @unique
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  headline    String
+  problem     String
+  solution    String
+  market      String
+  traction    String
+  team        String
+  ask         String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// ============================================================================
+// DOMAIN 4: COMMUNITY & SHOWCASE (PHASE 9)
+// ============================================================================
+
+model PublicProject {
+  id          String   @id @default(cuid())
+  projectId   String   @unique
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  isPublic    Boolean  @default(false)
+  upvotes     Int      @default(0)
+  views       Int      @default(0)
+  publishedAt DateTime @default(now())
+}
+
+model ForumPost {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  category    String   // SAAS, HARDWARE, MARKETPLACE, etc.
+  title       String
+  content     String
+  upvotes     Int      @default(0)
+  replies     ForumReply[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model ForumReply {
+  id        String    @id @default(cuid())
+  postId    String
+  post      ForumPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User      @relation(fields: [userId], references: [id])
+  content   String
+  upvotes   Int       @default(0)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
