@@ -3,69 +3,89 @@
 @tailwind utilities;
 
 @layer base {
+
+  /* Dark-first professional palette - default state */
   :root {
-    --background: 0 0% 100%;
-    --foreground: 20 14.3% 4.1%;
-    --card: 0 0% 100%;
-    --card-foreground: 20 14.3% 4.1%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 20 14.3% 4.1%;
-    --primary: 24 9.8% 10%;
-    --primary-foreground: 60 9.1% 97.8%;
-    --secondary: 60 4.8% 95.9%;
-    --secondary-foreground: 24 9.8% 10%;
-    --muted: 60 4.8% 95.9%;
-    --muted-foreground: 25 5.3% 44.7%;
-    --accent: 60 4.8% 95.9%;
-    --accent-foreground: 24 9.8% 10%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 60 9.1% 97.8%;
-    --border: 20 5.9% 90%;
-    --input: 20 5.9% 90%;
-    --ring: 20 14.3% 4.1%;
-    --radius: 0.5rem;
+    color-scheme: dark;
 
-    /* Verdict-specific: Risk levels */
-    --risk-low: 142 76% 36%;
-    --risk-medium: 38 92% 50%;
-    --risk-high: 0 72% 51%;
+    /* Core neutrals - slate/charcoal foundation */
+    --background: 220 13% 6%;
+    --foreground: 210 6% 93%;
+    --card: 220 14% 8%;
+    --card-foreground: 210 6% 93%;
+    --popover: 220 14% 10%;
+    --popover-foreground: 210 6% 93%;
 
-    /* Verdict-specific: Recommendations */
-    --proceed: 142 76% 36%;
-    --validate: 38 92% 50%;
-    --stop: 0 72% 51%;
-    --chart-1: 12 76% 61%;
-    --chart-2: 173 58% 39%;
-    --chart-3: 197 37% 24%;
-    --chart-4: 43 74% 66%;
-    --chart-5: 27 87% 67%;
+    /* Primary - understated, authoritative */
+    --primary: 210 6% 93%;
+    --primary-foreground: 220 13% 6%;
+
+    /* Secondary - subtle distinction */
+    --secondary: 220 12% 14%;
+    --secondary-foreground: 210 6% 80%;
+
+    /* Muted - for less important content */
+    --muted: 220 12% 12%;
+    --muted-foreground: 220 6% 50%;
+
+    /* Accent - minimal, used sparingly */
+    --accent: 220 12% 18%;
+    --accent-foreground: 210 6% 93%;
+
+    /* Semantic colors - restrained and meaningful */
+    --destructive: 0 65% 48%;
+    --destructive-foreground: 210 6% 93%;
+
+    /* Borders and inputs */
+    --border: 220 12% 16%;
+    --input: 220 12% 14%;
+    --ring: 220 6% 40%;
+
+    /* Radius - sharp, professional */
+    --radius: 0.25rem;
+
+    /* Verdict-specific semantic tokens */
+    --risk-low: 142 40% 35%;
+    --risk-medium: 38 70% 45%;
+    --risk-high: 0 60% 45%;
+
+    --proceed: 142 40% 35%;
+    --validate: 38 70% 45%;
+    --stop: 0 60% 45%;
+
+    --confidence-high: 142 40% 35%;
+    --confidence-medium: 38 70% 45%;
+    --confidence-low: 0 60% 45%;
+
+    /* Chart colors - muted, data-focused */
+    --chart-1: 220 50% 50%;
+    --chart-2: 180 40% 40%;
+    --chart-3: 38 60% 50%;
+    --chart-4: 0 50% 50%;
+    --chart-5: 280 40% 50%;
   }
 
-  .dark {
-    --background: 20 14.3% 4.1%;
-    --foreground: 60 9.1% 97.8%;
-    --card: 20 14.3% 4.1%;
-    --card-foreground: 60 9.1% 97.8%;
-    --popover: 20 14.3% 4.1%;
-    --popover-foreground: 60 9.1% 97.8%;
-    --primary: 60 9.1% 97.8%;
-    --primary-foreground: 24 9.8% 10%;
-    --secondary: 12 6.5% 15.1%;
-    --secondary-foreground: 60 9.1% 97.8%;
-    --muted: 12 6.5% 15.1%;
-    --muted-foreground: 24 5.4% 63.9%;
-    --accent: 12 6.5% 15.1%;
-    --accent-foreground: 60 9.1% 97.8%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 60 9.1% 97.8%;
-    --border: 12 6.5% 15.1%;
-    --input: 12 6.5% 15.1%;
-    --ring: 24 5.7% 82.9%;
-    --chart-1: 220 70% 50%;
-    --chart-2: 160 60% 45%;
-    --chart-3: 30 80% 55%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%;
+  /* Light mode override - rarely used, kept minimal */
+  .light {
+    --background: 0 0% 98%;
+    --foreground: 220 13% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 220 13% 10%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 13% 10%;
+    --primary: 220 13% 10%;
+    --primary-foreground: 0 0% 98%;
+    --secondary: 220 6% 94%;
+    --secondary-foreground: 220 13% 10%;
+    --muted: 220 6% 94%;
+    --muted-foreground: 220 6% 45%;
+    --accent: 220 6% 92%;
+    --accent-foreground: 220 13% 10%;
+    --destructive: 0 65% 50%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 220 6% 88%;
+    --input: 220 6% 88%;
+    --ring: 220 13% 10%;
   }
 }
 
@@ -73,56 +93,220 @@
   * {
     @apply border-border;
   }
+
+  html {
+    @apply antialiased;
+  }
+
   body {
     @apply bg-background text-foreground;
-    font-feature-settings: "rlig" 1, "calt" 1;
+    font-feature-settings: "rlig" 1, "calt" 1, "ss01" 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 }
 
-/* Minimal, professional typography */
-h1, h2, h3, h4, h5, h6 {
-  @apply font-semibold tracking-tight;
+/* Typography - Information-first hierarchy */
+@layer base {
+  h1 {
+    @apply text-2xl font-medium tracking-tight text-foreground;
+  }
+
+  h2 {
+    @apply text-xl font-medium tracking-tight text-foreground;
+  }
+
+  h3 {
+    @apply text-lg font-medium tracking-tight text-foreground;
+  }
+
+  h4 {
+    @apply text-base font-medium text-foreground;
+  }
+
+  p {
+    @apply leading-relaxed;
+  }
 }
 
-h1 {
-  @apply text-3xl;
+
+/* Utility for hiding scrollbars */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
-h2 {
-  @apply text-2xl;
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
 }
 
-h3 {
-  @apply text-xl;
+/* Verdict-specific component styles */
+@layer components {
+
+  /* Document-style panels */
+  .verdict-panel {
+    @apply bg-card border border-border p-6;
+  }
+
+  .verdict-panel-header {
+    @apply text-xs font-medium uppercase tracking-widest text-muted-foreground mb-4 pb-3 border-b border-border;
+  }
+
+  /* Memo-style AI output */
+  .verdict-memo {
+    @apply bg-card border-l-2 border-border pl-6 py-4;
+  }
+
+  .verdict-memo-header {
+    @apply text-xs font-mono uppercase tracking-widest text-muted-foreground mb-1;
+  }
+
+  .verdict-memo-timestamp {
+    @apply text-xs font-mono text-muted-foreground/60;
+  }
+
+  /* Prose for AI-generated content */
+  .verdict-prose {
+    @apply text-sm leading-relaxed text-foreground/90 max-w-prose;
+  }
+
+  .verdict-prose strong {
+    @apply font-semibold text-foreground;
+  }
+
+  /* Monospace for scores and technical data */
+  .verdict-mono {
+    @apply font-mono text-sm tracking-tight;
+  }
+
+  /* Score displays */
+  .verdict-score {
+    @apply font-mono text-3xl font-medium tracking-tighter;
+  }
+
+  .verdict-score-label {
+    @apply text-xs uppercase tracking-widest text-muted-foreground;
+  }
+
+  /* Warning blocks */
+  .verdict-warning {
+    @apply bg-risk-high/10 border-l-2 border-risk-high pl-4 py-3;
+  }
+
+  .verdict-caution {
+    @apply bg-risk-medium/10 border-l-2 border-risk-medium pl-4 py-3;
+  }
+
+  .verdict-info {
+    @apply bg-muted border-l-2 border-border pl-4 py-3;
+  }
+
+  /* Section dividers */
+  .verdict-divider {
+    @apply border-t border-border my-8;
+  }
+
+  /* List items for issues/concerns */
+  .verdict-issue {
+    @apply flex items-start gap-3 py-2 text-sm;
+  }
+
+  .verdict-issue-marker {
+    @apply w-1 h-1 rounded-full bg-risk-high mt-2 flex-shrink-0;
+  }
+
+  /* Status indicators */
+  .verdict-status {
+    @apply inline-flex items-center gap-2 text-xs font-medium uppercase tracking-wider;
+  }
+
+  .verdict-status-dot {
+    @apply w-2 h-2 rounded-full;
+  }
+
+  /* Loading state - analytical, not playful */
+  .verdict-loading {
+    @apply text-sm text-muted-foreground font-mono;
+  }
+
+  .verdict-loading-progress {
+    @apply h-0.5 bg-muted rounded-none overflow-hidden;
+  }
+
+  .verdict-loading-bar {
+    @apply h-full bg-muted-foreground/30 transition-all duration-300;
+  }
 }
 
-/* Subtle animations */
-.transition-subtle {
-  @apply transition-all duration-200 ease-in-out;
+/* Risk and recommendation semantic classes */
+@layer utilities {
+  .risk-low {
+    @apply text-[hsl(var(--risk-low))];
+  }
+
+  .risk-medium {
+    @apply text-[hsl(var(--risk-medium))];
+  }
+
+  .risk-high {
+    @apply text-[hsl(var(--risk-high))];
+  }
+
+  .bg-risk-low {
+    @apply bg-[hsl(var(--risk-low))];
+  }
+
+  .bg-risk-medium {
+    @apply bg-[hsl(var(--risk-medium))];
+  }
+
+  .bg-risk-high {
+    @apply bg-[hsl(var(--risk-high))];
+  }
+
+  .border-risk-low {
+    @apply border-[hsl(var(--risk-low))];
+  }
+
+  .border-risk-medium {
+    @apply border-[hsl(var(--risk-medium))];
+  }
+
+  .border-risk-high {
+    @apply border-[hsl(var(--risk-high))];
+  }
 }
 
-/* Risk indicator styles */
-.risk-low {
-  @apply text-green-600 bg-green-50 border-green-200;
+/* Scrollbar styling - subtle */
+@layer base {
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-border rounded-none;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-muted-foreground/30;
+  }
 }
 
-.risk-medium {
-  @apply text-amber-600 bg-amber-50 border-amber-200;
+/* Focus states - visible but not distracting */
+@layer base {
+  *:focus-visible {
+    @apply outline-none ring-1 ring-ring ring-offset-1 ring-offset-background;
+  }
 }
 
-.risk-high {
-  @apply text-red-600 bg-red-50 border-red-200;
-}
-
-/* Recommendation badge styles */
-.recommendation-proceed {
-  @apply bg-green-100 text-green-800 border-green-300;
-}
-
-.recommendation-validate {
-  @apply bg-amber-100 text-amber-800 border-amber-300;
-}
-
-.recommendation-stop {
-  @apply bg-red-100 text-red-800 border-red-300;
+/* Selection */
+@layer base {
+  ::selection {
+    @apply bg-primary/20 text-foreground;
+  }
 }

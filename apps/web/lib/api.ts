@@ -27,13 +27,17 @@ export async function api<T>(endpoint: string, options: ApiOptions = {}): Promis
     }
 
     try {
-        const response = await fetch(`${API_BASE}${endpoint}`, {
+        const url = `${API_BASE}${endpoint}`;
+        console.log(`[API] ${method} ${url}`, body ? JSON.stringify(body) : '');
+
+        const response = await fetch(url, {
             method,
             headers,
             body: body ? JSON.stringify(body) : undefined,
         });
 
         const data = await response.json();
+        console.log(`[API] Response ${response.status}:`, data);
 
         if (!response.ok) {
             return {
@@ -44,6 +48,7 @@ export async function api<T>(endpoint: string, options: ApiOptions = {}): Promis
 
         return data;
     } catch (error) {
+        console.error(`[API] Request failed:`, error);
         return {
             success: false,
             error: error instanceof Error ? error.message : 'Network error',

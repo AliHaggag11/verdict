@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Separator } from "@/components/ui/separator";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { RiskIndicator } from "@/components/custom/risk-indicator";
@@ -45,6 +46,8 @@ import {
     Award,
     Presentation,
     Globe,
+    ChevronDown,
+    BarChart3,
 } from "lucide-react";
 
 interface Project {
@@ -166,6 +169,12 @@ export default function ProjectPage() {
     const [isReadOnly, setIsReadOnly] = useState(false);
     const [isExpertView, setIsExpertView] = useState(false);
 
+    // Dropdown menu state
+    const [marketOpen, setMarketOpen] = useState(false);
+    const [planningOpen, setPlanningOpen] = useState(false);
+    const [discoveryOpen, setDiscoveryOpen] = useState(false);
+    const [outputOpen, setOutputOpen] = useState(false);
+
     const fetchProject = async () => {
         const token = getToken();
         if (!token) return;
@@ -279,172 +288,283 @@ export default function ProjectPage() {
         : null;
 
     return (
-        <div className="space-y-6">
-            {/* Project Header */}
-            <div className="flex items-start justify-between">
-                <div>
-                    <h1 className="text-2xl font-semibold">{project.name}</h1>
-                    <p className="text-muted-foreground mt-1">
-                        Last updated: {new Date(project.updatedAt).toLocaleString()}
-                    </p>
-                </div>
-                {!isExpertView && (
-                    <div className="flex items-center gap-3">
-                        <ShareDialog
-                            projectId={project.id}
-                            projectName={project.name}
-                            existingShareToken={project.shareToken}
-                            onShareGenerated={(token) => {
-                                setProject(prev => prev ? { ...prev, shareToken: token } : null);
-                            }}
-                            disabled={isReadOnly}
-                        />
-                        <Button
-                            variant={isPublic ? "default" : "outline"}
-                            size="sm"
-                            onClick={togglePublish}
-                            disabled={publishing || isReadOnly}
-                            className="gap-2"
-                        >
-                            {publishing ? (
-                                <Loader2 className="h-4 w-4 animate-spin" />
-                            ) : (
-                                <Globe className="h-4 w-4" />
-                            )}
-                            {isPublic ? "Published" : "Publish to Showcase"}
-                        </Button>
-                        {project.verdictScore && (
-                            <VerdictScoreBadge score={project.verdictScore} size="lg" />
-                        )}
-                        <RiskIndicator level={riskLevel} />
-                        <RecommendationBadge recommendation={project.recommendation} size="lg" />
+        <div className="space-y-12">
+            {/* Project Header - Brutalist Style */}
+            <div className="border-b border-border pb-8">
+                <div className="flex items-start justify-between">
+                    <div>
+                        <div className="flex items-center gap-3 mb-4">
+                            <div className="h-px w-12 bg-destructive" />
+                            <span className="text-xs text-muted-foreground tracking-[0.3em] font-mono uppercase">
+                                Project
+                            </span>
+                        </div>
+                        <h1 className="text-4xl font-black text-foreground tracking-tighter uppercase">{project.name}</h1>
+                        <p className="text-xs text-muted-foreground mt-3 font-mono uppercase tracking-wider">
+                            Last updated: {new Date(project.updatedAt).toISOString().split('T')[0]}
+                        </p>
                     </div>
-                )}
+                    {!isExpertView && (
+                        <div className="flex items-center gap-4">
+                            <ShareDialog
+                                projectId={project.id}
+                                projectName={project.name}
+                                existingShareToken={project.shareToken}
+                                onShareGenerated={(token) => {
+                                    setProject(prev => prev ? { ...prev, shareToken: token } : null);
+                                }}
+                                disabled={isReadOnly}
+                            />
+                            <Button
+                                variant={isPublic ? "default" : "outline"}
+                                onClick={togglePublish}
+                                disabled={publishing || isReadOnly}
+                                className={`font-mono uppercase tracking-widest text-xs ${isPublic ? 'bg-foreground text-background' : 'border-border hover:bg-foreground hover:text-background'}`}
+                            >
+                                {publishing ? (
+                                    <Loader2 className="h-4 w-4 animate-spin" />
+                                ) : (
+                                    isPublic ? "Published" : "Publish"
+                                )}
+                            </Button>
+                        </div>
+                    )}
+                </div>
             </div>
 
-            {/* Summary Card - Hide for experts */}
+            {/* Verdict Panel - Brutalist Style */}
             {project.ideaAnalysis && !isExpertView && (
-                <Card>
-                    <CardContent className="pt-6">
-                        <div className="grid md:grid-cols-3 gap-6">
-                            <div>
-                                <p className="text-sm text-muted-foreground mb-2">Confidence Score</p>
-                                <ConfidenceScore score={project.ideaAnalysis.confidenceScore} />
+                <div className="border border-border">
+                    <div className="p-6 border-b border-border">
+                        <span className="text-xs font-black uppercase tracking-widest text-foreground">
+                            Verdict
+                        </span>
+                    </div>
+
+                    <div className="grid md:grid-cols-4 gap-0">
+                        {/* Score */}
+                        {project.verdictScore && (
+                            <div className="p-6 border-r border-border">
+                                <VerdictScoreBadge score={project.verdictScore} size="xl" showExplanation />
                             </div>
-                            <div>
-                                <p className="text-sm text-muted-foreground mb-2">Risk Level</p>
-                                <RiskIndicator level={riskLevel} />
-                            </div>
-                            <div>
-                                <p className="text-sm text-muted-foreground mb-2">Recommendation</p>
-                                <RecommendationBadge recommendation={project.recommendation} />
-                            </div>
+                        )}
+
+                        {/* Recommendation */}
+                        <div className="p-6 border-r border-border">
+                            <RecommendationBadge recommendation={project.recommendation} size="md" showExplanation />
                         </div>
-                    </CardContent>
-                </Card>
+
+                        {/* Confidence */}
+                        <div className="p-6 border-r border-border">
+                            <ConfidenceScore score={project.ideaAnalysis.confidenceScore} size="lg" showExplanation />
+                        </div>
+
+                        {/* Risk */}
+                        <div className="p-6">
+                            <RiskIndicator level={riskLevel} size="md" showExplanation />
+                        </div>
+                    </div>
+
+                    {/* AI Reasoning */}
+                    {project.ideaAnalysis.aiReasoning && (
+                        <div className="p-6 border-t border-border bg-muted/30">
+                            <p className="verdict-prose text-muted-foreground leading-relaxed font-mono text-sm">
+                                {project.ideaAnalysis.aiReasoning}
+                            </p>
+                        </div>
+                    )}
+                </div>
             )}
 
-            {/* Main Tabs */}
+            {/* CTA for New Projects - Show when no analysis yet */}
+            {!project.ideaAnalysis && !isExpertView && (
+                <div className="border border-dashed border-destructive p-12 text-center">
+                    <Zap className="h-16 w-16 mx-auto text-destructive opacity-50 mb-6" />
+                    <h2 className="text-2xl font-black uppercase tracking-tight mb-4">Ready to Analyze</h2>
+                    <p className="text-muted-foreground font-mono text-sm max-w-lg mx-auto mb-8">
+                        Your idea has been saved. Run AI analysis to get a verdict score, identify risks,
+                        and generate actionable insights.
+                    </p>
+                    <Button
+                        onClick={runAnalysis}
+                        disabled={analyzing || isReadOnly}
+                        className="gap-2 font-mono uppercase tracking-widest text-sm bg-destructive text-destructive-foreground hover:bg-foreground hover:text-background px-8 py-6"
+                    >
+                        {analyzing ? (
+                            <>
+                                <Loader2 className="h-5 w-5 animate-spin" />
+                                Analyzing...
+                            </>
+                        ) : (
+                            <>
+                                <Zap className="h-5 w-5" />
+                                Run AI Analysis
+                            </>
+                        )}
+                    </Button>
+                    <p className="text-xs text-muted-foreground font-mono mt-6 uppercase tracking-wider">
+                        Takes 30-60 seconds • Uses GPT-4 to evaluate your idea
+                    </p>
+                </div>
+            )}
+
+            {/* Main Tabs - Brutalist Style */}
             {project.ideaAnalysis && (
-                <Tabs defaultValue="details" className="space-y-4">
-                    <TabsList>
-                        <TabsTrigger value="details" className="gap-2">
-                            <FileText className="h-4 w-4" />
-                            Details
-                        </TabsTrigger>
+                <Tabs defaultValue="details" className="space-y-8">
+                    {/* Grouped Tab Navigation */}
+                    <div className="flex border border-border">
+                        {/* Overview Group */}
+                        <TabsList className="bg-transparent p-0 h-auto">
+                            <TabsTrigger value="details" className="gap-2 font-mono uppercase tracking-wider text-xs data-[state=active]:bg-foreground data-[state=active]:text-background rounded-none px-4 py-3 border-r border-border">
+                                <FileText className="h-4 w-4" />
+                                Details
+                            </TabsTrigger>
+                        </TabsList>
 
                         {!isExpertView && (
                             <>
-                                <TabsTrigger value="analysis" className="gap-2">
-                                    <Zap className="h-4 w-4" />
-                                    Analysis
-                                </TabsTrigger>
-                                <TabsTrigger value="competitors" className="gap-2">
-                                    <Users className="h-4 w-4" />
-                                    Competitors
-                                </TabsTrigger>
-                                <TabsTrigger value="intelligence" className="gap-2">
-                                    <TrendingUp className="h-4 w-4" />
-                                    Intelligence
-                                </TabsTrigger>
-                                <TabsTrigger value="financial" className="gap-2">
-                                    <DollarSign className="h-4 w-4" />
-                                    Financial
-                                </TabsTrigger>
-                                <TabsTrigger value="research" className="gap-2">
-                                    <Users className="h-4 w-4" />
-                                    Research
-                                </TabsTrigger>
-                                <TabsTrigger value="experts" className="gap-2">
-                                    <Award className="h-4 w-4" />
-                                    Experts
-                                </TabsTrigger>
-                                <TabsTrigger value="differentiation" className="gap-2">
-                                    <GitCompare className="h-4 w-4" />
-                                    Differentiation
-                                </TabsTrigger>
-                                <TabsTrigger value="prd" className="gap-2">
-                                    <FileText className="h-4 w-4" />
-                                    PRD
-                                </TabsTrigger>
-                                <TabsTrigger value="execution" className="gap-2">
-                                    <ListTodo className="h-4 w-4" />
-                                    Execution
-                                </TabsTrigger>
-                                <TabsTrigger value="cost" className="gap-2">
-                                    <DollarSign className="h-4 w-4" />
-                                    Cost
-                                </TabsTrigger>
-                                <TabsTrigger value="comments" className="gap-2">
-                                    <MessageSquare className="h-4 w-4" />
-                                    Comments
-                                </TabsTrigger>
-                                <TabsTrigger value="activity" className="gap-2">
-                                    <Clock className="h-4 w-4" />
-                                    Activity
-                                </TabsTrigger>
-                                <TabsTrigger value="pitch" className="gap-2">
-                                    <Presentation className="h-4 w-4" />
-                                    Pitch Deck
-                                </TabsTrigger>
-                                <TabsTrigger value="one-pager" className="gap-2">
-                                    <FileText className="h-4 w-4" />
-                                    One Pager
-                                </TabsTrigger>
+                                <TabsList className="bg-transparent p-0 h-auto">
+                                    <TabsTrigger value="analysis" className="gap-2 font-mono uppercase tracking-wider text-xs data-[state=active]:bg-foreground data-[state=active]:text-background rounded-none px-4 py-3 border-r border-border">
+                                        <Zap className="h-4 w-4" />
+                                        Analysis
+                                    </TabsTrigger>
+                                </TabsList>
+
+                                {/* Market Group Dropdown */}
+                                <DropdownMenu open={marketOpen} onOpenChange={setMarketOpen}>
+                                    <DropdownMenuTrigger className="flex items-center gap-2 font-mono uppercase tracking-wider text-xs px-4 py-3 border-r border-border hover:bg-muted transition-colors">
+                                        <BarChart3 className="h-4 w-4" />
+                                        Market
+                                        <ChevronDown className="h-3 w-3" />
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent className="border-border bg-background">
+                                        <TabsList className="bg-transparent p-0 h-auto flex-col items-stretch w-full">
+                                            <TabsTrigger value="competitors" onClick={() => setMarketOpen(false)} className="justify-start gap-2 font-mono uppercase tracking-wider text-xs data-[state=active]:bg-foreground data-[state=active]:text-background rounded-none px-4 py-3 border-b border-border">
+                                                <Users className="h-4 w-4" />
+                                                Competitors
+                                            </TabsTrigger>
+                                            <TabsTrigger value="intelligence" onClick={() => setMarketOpen(false)} className="justify-start gap-2 font-mono uppercase tracking-wider text-xs data-[state=active]:bg-foreground data-[state=active]:text-background rounded-none px-4 py-3 border-b border-border">
+                                                <TrendingUp className="h-4 w-4" />
+                                                Intelligence
+                                            </TabsTrigger>
+                                            <TabsTrigger value="differentiation" onClick={() => setMarketOpen(false)} className="justify-start gap-2 font-mono uppercase tracking-wider text-xs data-[state=active]:bg-foreground data-[state=active]:text-background rounded-none px-4 py-3">
+                                                <GitCompare className="h-4 w-4" />
+                                                Differentiation
+                                            </TabsTrigger>
+                                        </TabsList>
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
+
+                                {/* Planning Group Dropdown */}
+                                <DropdownMenu open={planningOpen} onOpenChange={setPlanningOpen}>
+                                    <DropdownMenuTrigger className="flex items-center gap-2 font-mono uppercase tracking-wider text-xs px-4 py-3 border-r border-border hover:bg-muted transition-colors">
+                                        <ListTodo className="h-4 w-4" />
+                                        Planning
+                                        <ChevronDown className="h-3 w-3" />
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent className="border-border bg-background">
+                                        <TabsList className="bg-transparent p-0 h-auto flex-col items-stretch w-full">
+                                            <TabsTrigger value="prd" onClick={() => setPlanningOpen(false)} className="justify-start gap-2 font-mono uppercase tracking-wider text-xs data-[state=active]:bg-foreground data-[state=active]:text-background rounded-none px-4 py-3 border-b border-border">
+                                                <FileText className="h-4 w-4" />
+                                                PRD
+                                            </TabsTrigger>
+                                            <TabsTrigger value="execution" onClick={() => setPlanningOpen(false)} className="justify-start gap-2 font-mono uppercase tracking-wider text-xs data-[state=active]:bg-foreground data-[state=active]:text-background rounded-none px-4 py-3 border-b border-border">
+                                                <ListTodo className="h-4 w-4" />
+                                                Execution
+                                            </TabsTrigger>
+                                            <TabsTrigger value="cost" onClick={() => setPlanningOpen(false)} className="justify-start gap-2 font-mono uppercase tracking-wider text-xs data-[state=active]:bg-foreground data-[state=active]:text-background rounded-none px-4 py-3 border-b border-border">
+                                                <DollarSign className="h-4 w-4" />
+                                                Cost
+                                            </TabsTrigger>
+                                            <TabsTrigger value="financial" onClick={() => setPlanningOpen(false)} className="justify-start gap-2 font-mono uppercase tracking-wider text-xs data-[state=active]:bg-foreground data-[state=active]:text-background rounded-none px-4 py-3">
+                                                <DollarSign className="h-4 w-4" />
+                                                Financial
+                                            </TabsTrigger>
+                                        </TabsList>
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
+
+                                {/* Discovery Group Dropdown */}
+                                <DropdownMenu open={discoveryOpen} onOpenChange={setDiscoveryOpen}>
+                                    <DropdownMenuTrigger className="flex items-center gap-2 font-mono uppercase tracking-wider text-xs px-4 py-3 border-r border-border hover:bg-muted transition-colors">
+                                        <Users className="h-4 w-4" />
+                                        Discovery
+                                        <ChevronDown className="h-3 w-3" />
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent className="border-border bg-background">
+                                        <TabsList className="bg-transparent p-0 h-auto flex-col items-stretch w-full">
+                                            <TabsTrigger value="research" onClick={() => setDiscoveryOpen(false)} className="justify-start gap-2 font-mono uppercase tracking-wider text-xs data-[state=active]:bg-foreground data-[state=active]:text-background rounded-none px-4 py-3 border-b border-border">
+                                                <Users className="h-4 w-4" />
+                                                Research
+                                            </TabsTrigger>
+                                            <TabsTrigger value="experts" onClick={() => setDiscoveryOpen(false)} className="justify-start gap-2 font-mono uppercase tracking-wider text-xs data-[state=active]:bg-foreground data-[state=active]:text-background rounded-none px-4 py-3">
+                                                <Award className="h-4 w-4" />
+                                                Experts
+                                            </TabsTrigger>
+                                        </TabsList>
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
+
+                                {/* Output Group Dropdown */}
+                                <DropdownMenu open={outputOpen} onOpenChange={setOutputOpen}>
+                                    <DropdownMenuTrigger className="flex items-center gap-2 font-mono uppercase tracking-wider text-xs px-4 py-3 hover:bg-muted transition-colors">
+                                        <Presentation className="h-4 w-4" />
+                                        Output
+                                        <ChevronDown className="h-3 w-3" />
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent className="border-border bg-background">
+                                        <TabsList className="bg-transparent p-0 h-auto flex-col items-stretch w-full">
+                                            <TabsTrigger value="pitch" onClick={() => setOutputOpen(false)} className="justify-start gap-2 font-mono uppercase tracking-wider text-xs data-[state=active]:bg-foreground data-[state=active]:text-background rounded-none px-4 py-3 border-b border-border">
+                                                <Presentation className="h-4 w-4" />
+                                                Pitch Deck
+                                            </TabsTrigger>
+                                            <TabsTrigger value="one-pager" onClick={() => setOutputOpen(false)} className="justify-start gap-2 font-mono uppercase tracking-wider text-xs data-[state=active]:bg-foreground data-[state=active]:text-background rounded-none px-4 py-3 border-b border-border">
+                                                <FileText className="h-4 w-4" />
+                                                One Pager
+                                            </TabsTrigger>
+                                            <TabsTrigger value="comments" onClick={() => setOutputOpen(false)} className="justify-start gap-2 font-mono uppercase tracking-wider text-xs data-[state=active]:bg-foreground data-[state=active]:text-background rounded-none px-4 py-3 border-b border-border">
+                                                <MessageSquare className="h-4 w-4" />
+                                                Comments
+                                            </TabsTrigger>
+                                            <TabsTrigger value="activity" onClick={() => setOutputOpen(false)} className="justify-start gap-2 font-mono uppercase tracking-wider text-xs data-[state=active]:bg-foreground data-[state=active]:text-background rounded-none px-4 py-3">
+                                                <Clock className="h-4 w-4" />
+                                                Activity
+                                            </TabsTrigger>
+                                        </TabsList>
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
                             </>
                         )}
-                    </TabsList>
+                    </div>
 
-                    {/* Details Tab - Visible to everyone */}
-                    <TabsContent value="details" className="space-y-4">
-                        <Card>
-                            <CardHeader>
-                                <CardTitle>Project Information</CardTitle>
-                            </CardHeader>
-                            <CardContent className="space-y-4">
+                    {/* Details Tab - Brutalist Style */}
+                    <TabsContent value="details" className="space-y-6">
+                        <div className="border border-border">
+                            <div className="p-6 border-b border-border">
+                                <h2 className="text-lg font-black uppercase">Project Information</h2>
+                            </div>
+                            <div className="p-6 space-y-8">
                                 <div>
-                                    <h3 className="font-medium mb-2">The Idea</h3>
-                                    <p className="text-muted-foreground">{project.rawIdea}</p>
+                                    <h3 className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-3">The Idea</h3>
+                                    <p className="text-foreground leading-relaxed">{project.rawIdea}</p>
                                 </div>
 
                                 {project.targetCustomer && (
-                                    <div>
-                                        <h3 className="font-medium mb-2">Target Customer</h3>
-                                        <p className="text-muted-foreground">{project.targetCustomer}</p>
+                                    <div className="pt-6 border-t border-border">
+                                        <h3 className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-3">Target Customer</h3>
+                                        <p className="text-foreground">{project.targetCustomer}</p>
                                     </div>
                                 )}
 
                                 {project.industry && (
-                                    <div>
-                                        <h3 className="font-medium mb-2">Industry</h3>
-                                        <p className="text-muted-foreground">{project.industry}</p>
+                                    <div className="pt-6 border-t border-border">
+                                        <h3 className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-3">Industry</h3>
+                                        <p className="text-foreground">{project.industry}</p>
                                     </div>
                                 )}
 
-                                <Separator />
-
-                                <div>
-                                    <h3 className="font-medium mb-2">Tags</h3>
+                                <div className="pt-6 border-t border-border">
+                                    <h3 className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-3">Tags</h3>
                                     <TagInput
                                         tags={project.tags || []}
                                         readOnly={isReadOnly || isExpertView}
@@ -465,167 +585,158 @@ export default function ProjectPage() {
                                         placeholder="Add tags (e.g., saas, b2b, mvp)..."
                                     />
                                 </div>
-                            </CardContent>
-                        </Card>
+                            </div>
+                        </div>
                     </TabsContent>
 
                     {/* Other Tabs - Hidden for experts */}
                     {!isExpertView && (
                         <>
-                            <TabsContent value="analysis" className="space-y-4">
-                                <div className="grid lg:grid-cols-2 gap-4">
-                                    <Card>
-                                        <CardHeader>
-                                            <CardTitle className="text-lg">Structured Problem</CardTitle>
-                                        </CardHeader>
-                                        <CardContent className="space-y-4">
+                            <TabsContent value="analysis" className="space-y-6">
+                                <div className="grid lg:grid-cols-2 gap-6">
+                                    <div className="border border-border">
+                                        <div className="p-6 border-b border-border">
+                                            <h2 className="text-lg font-black uppercase">Structured Problem</h2>
+                                        </div>
+                                        <div className="p-6 space-y-6">
                                             <div>
-                                                <p className="text-sm text-muted-foreground mb-1">Problem Statement</p>
-                                                <p>{project.ideaAnalysis?.structuredProblem}</p>
+                                                <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2">Problem Statement</p>
+                                                <p className="text-foreground">{project.ideaAnalysis?.structuredProblem}</p>
                                             </div>
-                                            <Separator />
-                                            <div>
-                                                <p className="text-sm text-muted-foreground mb-1">Target User</p>
-                                                <p>{project.ideaAnalysis?.targetUser}</p>
+                                            <div className="pt-6 border-t border-border">
+                                                <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2">Target User</p>
+                                                <p className="text-foreground">{project.ideaAnalysis?.targetUser}</p>
                                             </div>
-                                            <Separator />
-                                            <div>
-                                                <p className="text-sm text-muted-foreground mb-1">Proposed Solution</p>
-                                                <p>{project.ideaAnalysis?.proposedSolution}</p>
+                                            <div className="pt-6 border-t border-border">
+                                                <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2">Proposed Solution</p>
+                                                <p className="text-foreground">{project.ideaAnalysis?.proposedSolution}</p>
                                             </div>
-                                        </CardContent>
-                                    </Card>
+                                        </div>
+                                    </div>
 
-                                    <div className="space-y-4">
-                                        <Card>
-                                            <CardHeader>
-                                                <CardTitle className="text-lg">Risk Flags</CardTitle>
-                                            </CardHeader>
-                                            <CardContent>
-                                                <div className="space-y-3">
-                                                    {project.ideaAnalysis?.risks.map((risk, i) => (
-                                                        <div key={i} className="flex items-start gap-3">
-                                                            <Badge
-                                                                variant={
-                                                                    risk.severity === "high" ? "risk-high" :
-                                                                        risk.severity === "medium" ? "risk-medium" : "risk-low"
-                                                                }
-                                                                className="shrink-0 mt-0.5"
-                                                            >
-                                                                {risk.severity}
-                                                            </Badge>
+                                    <div className="space-y-6">
+                                        <div className="border border-border">
+                                            <div className="p-6 border-b border-border">
+                                                <h2 className="text-lg font-black uppercase">Risk Flags</h2>
+                                            </div>
+                                            <div className="p-6 space-y-4">
+                                                {project.ideaAnalysis?.risks.map((risk, i) => (
+                                                    <div key={i} className="flex items-start gap-4 pb-4 border-b border-border last:border-0 last:pb-0">
+                                                        <span className={`px-2 py-1 text-xs font-mono uppercase tracking-wider border ${risk.severity === "high" ? "border-destructive text-destructive" : risk.severity === "medium" ? "border-yellow-500 text-yellow-500" : "border-muted-foreground text-muted-foreground"}`}>
+                                                            {risk.severity}
+                                                        </span>
+                                                        <div>
+                                                            <p className="font-black text-sm uppercase">{risk.risk}</p>
+                                                            <p className="text-sm text-muted-foreground mt-1">{risk.mitigation}</p>
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+
+                                        <div className="border border-border">
+                                            <div className="p-6 border-b border-border">
+                                                <h2 className="text-lg font-black uppercase">Weaknesses</h2>
+                                            </div>
+                                            <div className="p-6 space-y-4">
+                                                {project.ideaAnalysis?.weaknesses.map((w, i) => (
+                                                    <div key={i} className="p-4 border-l-2 border-yellow-500 bg-yellow-500/5">
+                                                        <div className="flex items-start gap-3">
+                                                            <AlertTriangle className="h-4 w-4 text-yellow-500 mt-0.5 flex-shrink-0" />
                                                             <div>
-                                                                <p className="font-medium">{risk.risk}</p>
-                                                                <p className="text-sm text-muted-foreground">{risk.mitigation}</p>
+                                                                <p className="font-black text-sm uppercase">{w.issue}</p>
+                                                                <p className="text-sm text-muted-foreground mt-1">{w.explanation}</p>
                                                             </div>
                                                         </div>
-                                                    ))}
-                                                </div>
-                                            </CardContent>
-                                        </Card>
-
-                                        <Card>
-                                            <CardHeader>
-                                                <CardTitle className="text-lg">Weaknesses</CardTitle>
-                                            </CardHeader>
-                                            <CardContent>
-                                                <div className="space-y-3">
-                                                    {project.ideaAnalysis?.weaknesses.map((w, i) => (
-                                                        <Alert key={i} variant="warning">
-                                                            <AlertTriangle className="h-4 w-4" />
-                                                            <AlertTitle>{w.issue}</AlertTitle>
-                                                            <AlertDescription>{w.explanation}</AlertDescription>
-                                                        </Alert>
-                                                    ))}
-                                                </div>
-                                            </CardContent>
-                                        </Card>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
 
-                                <Card>
-                                    <CardHeader>
-                                        <CardTitle className="text-lg">AI Analysis</CardTitle>
-                                        <CardDescription>Honest assessment from your AI PM</CardDescription>
-                                    </CardHeader>
-                                    <CardContent>
-                                        <p className="whitespace-pre-wrap text-sm">{project.ideaAnalysis?.aiReasoning}</p>
-                                    </CardContent>
-                                </Card>
+                                <div className="border border-border">
+                                    <div className="p-6 border-b border-border">
+                                        <h2 className="text-lg font-black uppercase">AI Analysis</h2>
+                                        <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground mt-1">Honest assessment from your AI PM</p>
+                                    </div>
+                                    <div className="p-6">
+                                        <p className="whitespace-pre-wrap text-sm font-mono text-muted-foreground leading-relaxed">{project.ideaAnalysis?.aiReasoning}</p>
+                                    </div>
+                                </div>
                             </TabsContent>
 
-                            <TabsContent value="competitors" className="space-y-4">
-                                <Card>
-                                    <CardHeader>
+                            <TabsContent value="competitors" className="space-y-6">
+                                <div className="border border-border">
+                                    <div className="p-6 border-b border-border">
                                         <div className="flex items-center justify-between">
                                             <div>
-                                                <CardTitle className="text-lg">Competitor Landscape</CardTitle>
-                                                <CardDescription>Add competitors to understand the market</CardDescription>
+                                                <h2 className="text-lg font-black uppercase">Competitor Landscape</h2>
+                                                <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground mt-1">Add competitors to understand the market</p>
                                             </div>
                                             <div className="flex items-center gap-2">
                                                 <AutoDiscoverCompetitors projectId={projectId} onSuccess={fetchProject} disabled={isReadOnly} />
                                                 <AddCompetitorDialog projectId={projectId} onSuccess={fetchProject} disabled={isReadOnly} />
                                             </div>
                                         </div>
-                                    </CardHeader>
-                                    <CardContent>
+                                    </div>
+                                    <div className="p-6">
                                         {project.competitors.length === 0 ? (
-                                            <div className="text-center py-8">
-                                                <Users className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-                                                <p className="text-muted-foreground">
+                                            <div className="text-center py-12">
+                                                <Users className="h-12 w-12 mx-auto text-muted-foreground mb-6" />
+                                                <p className="text-muted-foreground font-mono uppercase tracking-wider text-sm">
                                                     No competitors added yet
                                                 </p>
                                             </div>
                                         ) : (
-                                            <div className="space-y-6">
+                                            <div className="space-y-0">
                                                 {Array.from(
                                                     new Map(project.competitors.map(c => [c.name.toLowerCase(), c])).values()
-                                                ).map((c) => (
-                                                    <div key={c.id} className="border rounded-lg p-4 space-y-3">
-                                                        <div className="flex items-start justify-between">
+                                                ).map((c, index, arr) => (
+                                                    <div key={c.id} className={`p-6 ${index !== arr.length - 1 ? 'border-b border-border' : ''}`}>
+                                                        <div className="flex items-start justify-between mb-4">
                                                             <div>
-                                                                <div className="flex items-center gap-2">
-                                                                    <h3 className="font-semibold text-lg">{c.name}</h3>
+                                                                <div className="flex items-center gap-3">
+                                                                    <h3 className="font-black text-lg uppercase">{c.name}</h3>
                                                                     {c.website && (
-                                                                        <a href={c.website} target="_blank" rel="noopener noreferrer" className="text-xs text-blue-500 hover:underline">
-                                                                            Visit Website ↗
+                                                                        <a href={c.website} target="_blank" rel="noopener noreferrer" className="text-xs font-mono uppercase text-destructive hover:underline">
+                                                                            Visit ↗
                                                                         </a>
                                                                     )}
                                                                 </div>
-                                                                <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
-                                                                    {c.marketPosition && <Badge variant="outline" className="text-xs font-normal">{c.marketPosition}</Badge>}
+                                                                <div className="flex items-center gap-3 text-xs font-mono text-muted-foreground mt-2 uppercase tracking-wider">
+                                                                    {c.marketPosition && <span className="px-2 py-1 border border-border">{c.marketPosition}</span>}
                                                                     {c.pricing && <span>• {c.pricing}</span>}
                                                                 </div>
                                                             </div>
-                                                            <Badge
-                                                                variant={
-                                                                    c.threatLevel === "high" ? "risk-high" :
-                                                                        c.threatLevel === "medium" ? "risk-medium" : "risk-low"
-                                                                }
-                                                            >
+                                                            <span className={`px-3 py-1 text-xs font-mono uppercase tracking-wider border ${c.threatLevel === "high" ? "border-destructive text-destructive" : c.threatLevel === "medium" ? "border-yellow-500 text-yellow-500" : "border-muted-foreground text-muted-foreground"}`}>
                                                                 {c.threatLevel} threat
-                                                            </Badge>
+                                                            </span>
                                                         </div>
 
-                                                        <p className="text-sm">{c.description}</p>
+                                                        <p className="text-sm text-muted-foreground mb-4">{c.description}</p>
 
-                                                        <div className="grid md:grid-cols-2 gap-4 text-sm">
+                                                        <div className="grid md:grid-cols-2 gap-6 text-sm">
                                                             {c.strengths && c.strengths.length > 0 && (
                                                                 <div>
-                                                                    <p className="font-medium mb-1 text-green-600">Strengths</p>
-                                                                    <ul className="list-disc list-inside text-muted-foreground">
+                                                                    <p className="font-mono uppercase tracking-wider text-xs text-proceed mb-2">Strengths</p>
+                                                                    <ul className="space-y-1 text-muted-foreground">
                                                                         {c.strengths.map((s, i) => (
-                                                                            <li key={i}>{s}</li>
+                                                                            <li key={i} className="flex items-start gap-2">
+                                                                                <span className="text-proceed">+</span> {s}
+                                                                            </li>
                                                                         ))}
                                                                     </ul>
                                                                 </div>
                                                             )}
                                                             {c.weaknesses && c.weaknesses.length > 0 && (
                                                                 <div>
-                                                                    <p className="font-medium mb-1 text-red-600">Weaknesses</p>
-                                                                    <ul className="list-disc list-inside text-muted-foreground">
+                                                                    <p className="font-mono uppercase tracking-wider text-xs text-stop mb-2">Weaknesses</p>
+                                                                    <ul className="space-y-1 text-muted-foreground">
                                                                         {c.weaknesses.map((w, i) => (
-                                                                            <li key={i}>{w}</li>
+                                                                            <li key={i} className="flex items-start gap-2">
+                                                                                <span className="text-stop">−</span> {w}
+                                                                            </li>
                                                                         ))}
                                                                     </ul>
                                                                 </div>
@@ -635,8 +746,8 @@ export default function ProjectPage() {
                                                 ))}
                                             </div>
                                         )}
-                                    </CardContent>
-                                </Card>
+                                    </div>
+                                </div>
                             </TabsContent>
 
                             <TabsContent value="intelligence">
@@ -655,91 +766,87 @@ export default function ProjectPage() {
                                 <ExpertMarketplace projectId={projectId} />
                             </TabsContent>
 
-                            <TabsContent value="differentiation" className="space-y-4">
+                            <TabsContent value="differentiation" className="space-y-6">
                                 {project.differentiation ? (
-                                    <Card>
-                                        <CardHeader>
+                                    <div className="border border-border">
+                                        <div className="p-6 border-b border-border">
                                             <div className="flex items-center justify-between">
-                                                <CardTitle className="text-lg">Differentiation Assessment</CardTitle>
-                                                <Badge variant={project.differentiation.isWeak ? "risk-high" : "risk-low"}>
+                                                <h2 className="text-lg font-black uppercase">Differentiation Assessment</h2>
+                                                <span className={`px-3 py-1 text-xs font-mono uppercase tracking-wider border ${project.differentiation.isWeak ? "border-destructive text-destructive" : "border-proceed text-proceed"}`}>
                                                     {project.differentiation.differentiationType}
-                                                </Badge>
+                                                </span>
                                             </div>
-                                        </CardHeader>
-                                        <CardContent className="space-y-4">
-                                            <p>{project.differentiation.explanation}</p>
+                                        </div>
+                                        <div className="p-6 space-y-6">
+                                            <p className="text-foreground">{project.differentiation.explanation}</p>
 
                                             {project.differentiation.warningMessage && (
-                                                <Alert variant="warning">
-                                                    <AlertTriangle className="h-4 w-4" />
-                                                    <AlertDescription>{project.differentiation.warningMessage}</AlertDescription>
-                                                </Alert>
+                                                <div className="p-4 border-l-2 border-yellow-500 bg-yellow-500/5">
+                                                    <div className="flex items-start gap-3">
+                                                        <AlertTriangle className="h-4 w-4 text-yellow-500 mt-0.5 flex-shrink-0" />
+                                                        <p className="text-sm text-muted-foreground">{project.differentiation.warningMessage}</p>
+                                                    </div>
+                                                </div>
                                             )}
 
-                                            <div>
-                                                <p className="text-sm text-muted-foreground mb-2">Sustainability Score</p>
+                                            <div className="pt-6 border-t border-border">
+                                                <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-3">Sustainability Score</p>
                                                 <ConfidenceScore score={project.differentiation.sustainabilityScore} />
                                             </div>
 
-                                            <Separator />
-
-                                            <div>
-                                                <p className="text-sm text-muted-foreground mb-2">Full Analysis</p>
-                                                <p className="text-sm whitespace-pre-wrap">{project.differentiation.aiReasoning}</p>
+                                            <div className="pt-6 border-t border-border">
+                                                <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-3">Full Analysis</p>
+                                                <p className="text-sm font-mono text-muted-foreground whitespace-pre-wrap leading-relaxed">{project.differentiation.aiReasoning}</p>
                                             </div>
-                                        </CardContent>
-                                    </Card>
+                                        </div>
+                                    </div>
                                 ) : (
-                                    <Card>
-                                        <CardContent className="py-8 text-center">
-                                            <GitCompare className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-                                            <h3 className="text-lg font-medium mb-2">No Differentiation Assessment</h3>
-                                            <p className="text-muted-foreground mb-4">
-                                                Generate an AI assessment of your competitive differentiation
-                                            </p>
-                                            <Button onClick={generateDifferentiation} disabled={generatingDiff || isReadOnly} className="gap-2">
-                                                {generatingDiff && <Loader2 className="h-4 w-4 animate-spin" />}
-                                                Generate Assessment
-                                            </Button>
-                                        </CardContent>
-                                    </Card>
+                                    <div className="border border-border p-16 text-center">
+                                        <GitCompare className="h-12 w-12 mx-auto text-muted-foreground mb-6" />
+                                        <h3 className="text-xl font-black uppercase mb-2">No Differentiation Assessment</h3>
+                                        <p className="text-muted-foreground font-mono text-sm uppercase tracking-wider mb-6">
+                                            Generate an AI assessment of your competitive differentiation
+                                        </p>
+                                        <Button onClick={generateDifferentiation} disabled={generatingDiff || isReadOnly} className="bg-destructive text-destructive-foreground hover:bg-foreground hover:text-background font-mono uppercase tracking-widest">
+                                            {generatingDiff && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
+                                            Generate Assessment
+                                        </Button>
+                                    </div>
                                 )}
                             </TabsContent>
 
-                            <TabsContent value="prd" className="space-y-4">
+                            <TabsContent value="prd" className="space-y-6">
                                 {project.prd ? (
                                     <>
-                                        <Card>
-                                            <CardHeader>
+                                        <div className="border border-border">
+                                            <div className="p-6 border-b border-border">
                                                 <div className="flex items-center justify-between">
-                                                    <CardTitle className="text-lg">Product Requirements</CardTitle>
+                                                    <h2 className="text-lg font-black uppercase">Product Requirements</h2>
                                                     <ConfidenceScore score={project.prd.overallConfidence} showLabel={false} className="w-32" />
                                                 </div>
-                                            </CardHeader>
-                                            <CardContent className="space-y-6">
+                                            </div>
+                                            <div className="p-6 space-y-8">
                                                 <div>
-                                                    <h4 className="font-medium mb-2">Goals</h4>
-                                                    <div className="space-y-2">
+                                                    <h4 className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-4">Goals</h4>
+                                                    <div className="space-y-3">
                                                         {project.prd.goals.map((g, i) => (
-                                                            <div key={i} className="flex items-center gap-3 text-sm">
-                                                                <CheckCircle className="h-4 w-4 text-green-600" />
+                                                            <div key={i} className="flex items-center gap-4 text-sm pb-3 border-b border-border last:border-0 last:pb-0">
+                                                                <CheckCircle className="h-4 w-4 text-proceed flex-shrink-0" />
                                                                 <span className="flex-1">{g.goal}</span>
-                                                                <span className="text-muted-foreground">{g.confidence}%</span>
+                                                                <span className="font-mono text-muted-foreground">{g.confidence}%</span>
                                                             </div>
                                                         ))}
                                                     </div>
                                                 </div>
 
-                                                <Separator />
-
-                                                <div>
-                                                    <h4 className="font-medium mb-2">Non-Goals</h4>
-                                                    <div className="space-y-2">
+                                                <div className="pt-6 border-t border-border">
+                                                    <h4 className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-4">Non-Goals</h4>
+                                                    <div className="space-y-3">
                                                         {project.prd.nonGoals.map((n, i) => (
-                                                            <div key={i} className="flex items-start gap-3 text-sm">
-                                                                <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
+                                                            <div key={i} className="flex items-start gap-4 text-sm pb-3 border-b border-border last:border-0 last:pb-0">
+                                                                <AlertTriangle className="h-4 w-4 text-yellow-500 shrink-0 mt-0.5" />
                                                                 <div>
-                                                                    <span className="font-medium">{n.item}</span>
+                                                                    <span className="font-black text-sm uppercase">{n.item}</span>
                                                                     <span className="text-muted-foreground"> — {n.reason}</span>
                                                                 </div>
                                                             </div>
@@ -747,51 +854,44 @@ export default function ProjectPage() {
                                                     </div>
                                                 </div>
 
-                                                <Separator />
-
-                                                <div>
-                                                    <h4 className="font-medium mb-2">MVP Scope</h4>
-                                                    <div className="space-y-2">
+                                                <div className="pt-6 border-t border-border">
+                                                    <h4 className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-4">MVP Scope</h4>
+                                                    <div className="space-y-3">
                                                         {project.prd.mvpScope.map((f, i) => (
-                                                            <div key={i} className="flex items-center gap-3 text-sm">
-                                                                <Badge variant={
-                                                                    f.priority === "must-have" ? "default" :
-                                                                        f.priority === "should-have" ? "secondary" : "outline"
-                                                                }>
+                                                            <div key={i} className="flex items-center gap-4 text-sm pb-3 border-b border-border last:border-0 last:pb-0">
+                                                                <span className={`px-2 py-1 text-xs font-mono uppercase tracking-wider border ${f.priority === "must-have" ? "border-foreground text-foreground" : f.priority === "should-have" ? "border-muted-foreground text-muted-foreground" : "border-muted text-muted-foreground"}`}>
                                                                     {f.priority}
-                                                                </Badge>
+                                                                </span>
                                                                 <span className="flex-1">{f.feature}</span>
-                                                                <span className="text-muted-foreground">{f.effort} effort</span>
+                                                                <span className="font-mono text-muted-foreground text-xs uppercase">{f.effort} effort</span>
                                                             </div>
                                                         ))}
                                                     </div>
                                                 </div>
-                                            </CardContent>
-                                        </Card>
+                                            </div>
+                                        </div>
 
-                                        <Card>
-                                            <CardHeader>
-                                                <CardTitle className="text-lg">PRD Analysis</CardTitle>
-                                            </CardHeader>
-                                            <CardContent>
-                                                <p className="text-sm whitespace-pre-wrap">{project.prd.aiReasoning}</p>
-                                            </CardContent>
-                                        </Card>
+                                        <div className="border border-border">
+                                            <div className="p-6 border-b border-border">
+                                                <h2 className="text-lg font-black uppercase">PRD Analysis</h2>
+                                            </div>
+                                            <div className="p-6">
+                                                <p className="text-sm font-mono text-muted-foreground whitespace-pre-wrap leading-relaxed">{project.prd.aiReasoning}</p>
+                                            </div>
+                                        </div>
                                     </>
                                 ) : (
-                                    <Card>
-                                        <CardContent className="py-8 text-center">
-                                            <FileText className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-                                            <h3 className="text-lg font-medium mb-2">No PRD Generated</h3>
-                                            <p className="text-muted-foreground mb-4">
-                                                Generate a realistic Product Requirements Document
-                                            </p>
-                                            <Button onClick={generatePRD} disabled={generatingPRD || isReadOnly} className="gap-2">
-                                                {generatingPRD && <Loader2 className="h-4 w-4 animate-spin" />}
-                                                Generate PRD
-                                            </Button>
-                                        </CardContent>
-                                    </Card>
+                                    <div className="border border-border p-16 text-center">
+                                        <FileText className="h-12 w-12 mx-auto text-muted-foreground mb-6" />
+                                        <h3 className="text-xl font-black uppercase mb-2">No PRD Generated</h3>
+                                        <p className="text-muted-foreground font-mono text-sm uppercase tracking-wider mb-6">
+                                            Generate a realistic Product Requirements Document
+                                        </p>
+                                        <Button onClick={generatePRD} disabled={generatingPRD || isReadOnly} className="bg-destructive text-destructive-foreground hover:bg-foreground hover:text-background font-mono uppercase tracking-widest">
+                                            {generatingPRD && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
+                                            Generate PRD
+                                        </Button>
+                                    </div>
                                 )}
                             </TabsContent>
 
@@ -799,79 +899,68 @@ export default function ProjectPage() {
                                 <ExecutionDashboard projectId={projectId} />
                             </TabsContent>
 
-                            <TabsContent value="cost" className="space-y-4">
+                            <TabsContent value="cost" className="space-y-6">
                                 {project.costEstimate ? (
-                                    <Card>
-                                        <CardHeader>
-                                            <CardTitle className="text-lg">Cost & Complexity Estimate</CardTitle>
-                                        </CardHeader>
-                                        <CardContent className="space-y-6">
-                                            <div className="grid md:grid-cols-3 gap-6">
-                                                <div>
-                                                    <p className="text-sm text-muted-foreground">Engineering Time</p>
-                                                    <p className="text-2xl font-semibold">
-                                                        {project.costEstimate.engineeringTimeMin}–{project.costEstimate.engineeringTimeMax} weeks
-                                                    </p>
-                                                </div>
-                                                <div>
-                                                    <p className="text-sm text-muted-foreground">Cost Range</p>
-                                                    <p className="text-2xl font-semibold">
-                                                        ${project.costEstimate.costRangeMin.toLocaleString()}–${project.costEstimate.costRangeMax.toLocaleString()}
-                                                    </p>
-                                                </div>
-                                                <div>
-                                                    <p className="text-sm text-muted-foreground">Required Seniority</p>
-                                                    <p className="text-2xl font-semibold capitalize">{project.costEstimate.requiredSeniority}</p>
-                                                </div>
+                                    <div className="border border-border">
+                                        <div className="p-6 border-b border-border">
+                                            <h2 className="text-lg font-black uppercase">Cost & Complexity Estimate</h2>
+                                        </div>
+                                        <div className="grid md:grid-cols-3 gap-0 border-b border-border">
+                                            <div className="p-6 border-r border-border text-center">
+                                                <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2">Engineering Time</p>
+                                                <p className="text-4xl font-light font-mono">
+                                                    {project.costEstimate.engineeringTimeMin}–{project.costEstimate.engineeringTimeMax}
+                                                </p>
+                                                <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground mt-1">weeks</p>
                                             </div>
-
-                                            <Separator />
-
-                                            <div>
-                                                <h4 className="font-medium mb-3">Hidden Complexity</h4>
-                                                <div className="space-y-3">
-                                                    {project.costEstimate.hiddenComplexity.map((c, i) => (
-                                                        <div key={i} className="flex items-start gap-3">
-                                                            <Badge
-                                                                variant={
-                                                                    c.impact === "high" ? "risk-high" :
-                                                                        c.impact === "medium" ? "risk-medium" : "risk-low"
-                                                                }
-                                                            >
-                                                                {c.impact}
-                                                            </Badge>
-                                                            <div>
-                                                                <p className="font-medium">{c.item}</p>
-                                                                <p className="text-sm text-muted-foreground">{c.explanation}</p>
-                                                            </div>
+                                            <div className="p-6 border-r border-border text-center">
+                                                <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2">Cost Range</p>
+                                                <p className="text-3xl font-light font-mono">
+                                                    ${project.costEstimate.costRangeMin.toLocaleString()}–${project.costEstimate.costRangeMax.toLocaleString()}
+                                                </p>
+                                            </div>
+                                            <div className="p-6 text-center">
+                                                <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2">Required Seniority</p>
+                                                <p className="text-3xl font-light font-mono uppercase">{project.costEstimate.requiredSeniority}</p>
+                                            </div>
+                                        </div>
+                                        <div className="p-6">
+                                            <h4 className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-4">Hidden Complexity</h4>
+                                            <div className="space-y-4">
+                                                {project.costEstimate.hiddenComplexity.map((c, i) => (
+                                                    <div key={i} className="flex items-start gap-4 pb-4 border-b border-border last:border-0 last:pb-0">
+                                                        <span className={`px-2 py-1 text-xs font-mono uppercase tracking-wider border ${c.impact === "high" ? "border-destructive text-destructive" : c.impact === "medium" ? "border-yellow-500 text-yellow-500" : "border-muted-foreground text-muted-foreground"}`}>
+                                                            {c.impact}
+                                                        </span>
+                                                        <div>
+                                                            <p className="font-black text-sm uppercase">{c.item}</p>
+                                                            <p className="text-sm text-muted-foreground mt-1">{c.explanation}</p>
                                                         </div>
-                                                    ))}
-                                                </div>
+                                                    </div>
+                                                ))}
                                             </div>
-                                        </CardContent>
-                                    </Card>
+                                        </div>
+                                    </div>
                                 ) : (
-                                    <Card>
-                                        <CardContent className="py-8 text-center">
-                                            <DollarSign className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-                                            <h3 className="text-lg font-medium mb-2">No Cost Estimate</h3>
-                                            <p className="text-muted-foreground mb-4">
-                                                Generate an estimate of time, cost, and complexity
-                                            </p>
-                                            <Button onClick={async () => {
-                                                setGeneratingCost(true);
-                                                const token = getToken();
-                                                if (token) {
-                                                    await api(`/projects/${projectId}/cost`, { method: "POST", token });
-                                                    await fetchProject();
-                                                }
-                                                setGeneratingCost(false);
-                                            }} disabled={generatingCost || isReadOnly} className="gap-2">
-                                                {generatingCost && <Loader2 className="h-4 w-4 animate-spin" />}
-                                                Generate Estimate
-                                            </Button>
-                                        </CardContent>
-                                    </Card>
+                                    <div className="border border-border p-16 text-center">
+                                        <DollarSign className="h-12 w-12 mx-auto text-muted-foreground mb-6" />
+                                        <h3 className="text-xl font-black uppercase mb-2">No Cost Estimate</h3>
+                                        <p className="text-muted-foreground font-mono text-sm uppercase tracking-wider mb-6">
+                                            Generate an estimate of time, cost, and complexity
+                                        </p>
+                                        <Button onClick={async () => {
+                                            setGeneratingCost(true);
+                                            const token = getToken();
+                                            if (token) {
+                                                await api(`/projects/${projectId}/cost`, { method: "POST", token });
+                                                await fetchProject();
+                                            }
+                                            setGeneratingCost(false);
+                                        }} disabled={generatingCost || isReadOnly} className="bg-destructive text-destructive-foreground hover:bg-foreground hover:text-background font-mono uppercase tracking-widest">
+                                            {generatingCost && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
+                                            Generate Estimate
+                                        </Button>
+                                    </div>
                                 )}
                             </TabsContent>
 

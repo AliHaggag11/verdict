@@ -78,7 +78,11 @@ export function ShareDialog({ projectId, projectName, existingShareToken, onShar
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                <Button variant="outline" size="sm" className="gap-2" disabled={disabled}>
+                <Button
+                    variant="outline"
+                    className="gap-2 font-mono uppercase tracking-widest text-xs border-border hover:bg-foreground hover:text-background"
+                    disabled={disabled}
+                >
                     <Share2 className="h-4 w-4" />
                     Share
                 </Button>
@@ -91,29 +95,40 @@ export function ShareDialog({ projectId, projectName, existingShareToken, onShar
                     </DialogDescription>
                 </DialogHeader>
 
-                <div className="space-y-4">
+                <div className="space-y-6">
                     {!shareToken ? (
-                        <div className="text-center py-4">
-                            <p className="text-sm text-muted-foreground mb-4">
+                        <div className="text-center py-8 border border-border">
+                            <p className="text-sm text-muted-foreground font-mono uppercase tracking-wider mb-6">
                                 No share link generated yet
                             </p>
-                            <Button onClick={generateShareLink} disabled={loading || disabled}>
+                            <Button
+                                onClick={generateShareLink}
+                                disabled={loading || disabled}
+                                className="bg-destructive text-destructive-foreground hover:bg-foreground hover:text-background font-mono uppercase tracking-widest"
+                            >
                                 Generate Share Link
                             </Button>
                         </div>
                     ) : (
                         <>
-                            <div>
-                                <Label>Share URL</Label>
-                                <div className="flex gap-2 mt-2">
-                                    <Input value={shareUrl || ""} readOnly />
+                            <div className="space-y-3">
+                                <Label className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
+                                    Share URL
+                                </Label>
+                                <div className="flex gap-2">
+                                    <Input
+                                        value={shareUrl || ""}
+                                        readOnly
+                                        className="font-mono text-sm bg-muted border-border"
+                                    />
                                     <Button
                                         variant="outline"
                                         size="icon"
                                         onClick={copyToClipboard}
+                                        className="border-border hover:bg-foreground hover:text-background flex-shrink-0"
                                     >
                                         {copied ? (
-                                            <Check className="h-4 w-4 text-green-600" />
+                                            <Check className="h-4 w-4 text-proceed" />
                                         ) : (
                                             <Copy className="h-4 w-4" />
                                         )}
@@ -121,16 +136,15 @@ export function ShareDialog({ projectId, projectName, existingShareToken, onShar
                                 </div>
                             </div>
 
-                            <div className="flex items-center justify-between pt-4 border-t">
-                                <p className="text-sm text-muted-foreground">
+                            <div className="flex items-center justify-between pt-6 border-t border-border">
+                                <p className="text-xs text-muted-foreground font-mono uppercase tracking-wider">
                                     Anyone with this link can view your project
                                 </p>
                                 <Button
-                                    variant="destructive"
-                                    size="sm"
+                                    variant="outline"
                                     onClick={revokeShareLink}
                                     disabled={loading || disabled}
-                                    className="gap-2"
+                                    className="gap-2 font-mono uppercase tracking-widest text-xs border-destructive text-destructive hover:bg-destructive hover:text-destructive-foreground"
                                 >
                                     <Trash2 className="h-4 w-4" />
                                     Revoke

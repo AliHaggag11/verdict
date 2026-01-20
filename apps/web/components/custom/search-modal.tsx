@@ -8,7 +8,6 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
 import { api, getToken } from "@/lib/api";
 import { Search, Loader2, FileText } from "lucide-react";
 import { VerdictScoreBadge } from "./verdict-score-badge";
@@ -90,44 +89,47 @@ export function SearchModal({ open, onOpenChange }: SearchModalProps) {
 
     const getMatchTypeLabel = (type: string) => {
         const labels: Record<string, string> = {
-            name: "Name",
-            idea: "Idea",
-            customer: "Customer",
-            industry: "Industry",
-            tag: "Tag",
+            name: "NAME",
+            idea: "IDEA",
+            customer: "CUSTOMER",
+            industry: "INDUSTRY",
+            tag: "TAG",
         };
-        return labels[type] || type;
+        return labels[type] || type.toUpperCase();
     };
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="max-w-2xl p-0">
                 <DialogTitle className="sr-only">Search Projects</DialogTitle>
-                <div className="flex items-center border-b px-4 py-3">
-                    <Search className="h-5 w-5 text-muted-foreground mr-2" />
+
+                {/* Search Header */}
+                <div className="flex items-center border-b border-border px-6 py-4">
+                    <Search className="h-5 w-5 text-muted-foreground mr-3" />
                     <Input
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
                         onKeyDown={handleKeyDown}
-                        placeholder="Search projects..."
-                        className="border-0 focus-visible:ring-0 focus-visible:ring-offset-0 text-base"
+                        placeholder="SEARCH PROJECTS..."
+                        className="border-0 focus-visible:ring-0 focus-visible:ring-offset-0 text-base font-mono uppercase tracking-wider bg-transparent placeholder:text-muted-foreground"
                         autoFocus
                     />
                     {loading && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
                 </div>
 
+                {/* Results */}
                 <div className="max-h-[400px] overflow-y-auto">
                     {results.length === 0 && query.trim().length >= 2 && !loading && (
-                        <div className="py-12 text-center text-muted-foreground">
-                            <FileText className="h-12 w-12 mx-auto mb-3 opacity-20" />
-                            <p>No projects found</p>
+                        <div className="py-16 text-center">
+                            <FileText className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
+                            <p className="font-mono uppercase tracking-widest text-sm text-muted-foreground">No projects found</p>
                         </div>
                     )}
 
                     {results.length === 0 && query.trim().length < 2 && (
-                        <div className="py-12 text-center text-muted-foreground">
-                            <Search className="h-12 w-12 mx-auto mb-3 opacity-20" />
-                            <p>Type to search projects...</p>
+                        <div className="py-16 text-center">
+                            <Search className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
+                            <p className="font-mono uppercase tracking-widest text-sm text-muted-foreground">Type to search projects...</p>
                         </div>
                     )}
 
@@ -135,26 +137,38 @@ export function SearchModal({ open, onOpenChange }: SearchModalProps) {
                         <button
                             key={result.id}
                             onClick={() => handleSelect(result.id)}
-                            className={`w-full text-left px-4 py-3 transition-colors border-b last:border-0 ${index === selectedIndex ? 'bg-muted' : 'hover:bg-muted/50'
+                            className={`w-full text-left px-6 py-4 transition-colors border-b border-border last:border-0 ${index === selectedIndex
+                                    ? 'bg-foreground text-background'
+                                    : 'hover:bg-muted'
                                 }`}
                         >
-                            <div className="flex items-start justify-between gap-3">
+                            <div className="flex items-start justify-between gap-4">
                                 <div className="flex-1 min-w-0">
-                                    <div className="flex items-center gap-2 mb-1">
-                                        <h3 className="font-medium truncate">{result.name}</h3>
-                                        <Badge variant="outline" className="text-xs">
+                                    <div className="flex items-center gap-3 mb-2">
+                                        <h3 className="font-black uppercase truncate">{result.name}</h3>
+                                        <span className={`px-2 py-0.5 text-xs font-mono uppercase tracking-wider border ${index === selectedIndex
+                                                ? 'border-background text-background'
+                                                : 'border-border text-muted-foreground'
+                                            }`}>
                                             {getMatchTypeLabel(result.matchType)}
-                                        </Badge>
+                                        </span>
                                     </div>
-                                    <p className="text-sm text-muted-foreground line-clamp-2">
+                                    <p className={`text-sm font-mono line-clamp-2 ${index === selectedIndex ? 'text-background/70' : 'text-muted-foreground'
+                                        }`}>
                                         {result.matchContext}
                                     </p>
                                     {result.tags.length > 0 && (
-                                        <div className="flex gap-1 mt-2">
+                                        <div className="flex gap-2 mt-3">
                                             {result.tags.slice(0, 3).map(tag => (
-                                                <Badge key={tag} variant="secondary" className="text-xs">
+                                                <span
+                                                    key={tag}
+                                                    className={`px-2 py-0.5 text-xs font-mono uppercase ${index === selectedIndex
+                                                            ? 'bg-background/20 text-background'
+                                                            : 'bg-muted text-muted-foreground'
+                                                        }`}
+                                                >
                                                     {tag}
-                                                </Badge>
+                                                </span>
                                             ))}
                                         </div>
                                     )}
@@ -172,10 +186,20 @@ export function SearchModal({ open, onOpenChange }: SearchModalProps) {
                     ))}
                 </div>
 
-                <div className="border-t px-4 py-2 text-xs text-muted-foreground">
-                    <kbd className="px-1.5 py-0.5 bg-muted border rounded">↑↓</kbd> Navigate
-                    <kbd className="ml-2 px-1.5 py-0.5 bg-muted border rounded">Enter</kbd> Select
-                    <kbd className="ml-2 px-1.5 py-0.5 bg-muted border rounded">Esc</kbd> Close
+                {/* Footer */}
+                <div className="border-t border-border px-6 py-3 flex gap-6 text-xs font-mono uppercase tracking-wider text-muted-foreground">
+                    <span>
+                        <kbd className="px-2 py-1 bg-muted border border-border mr-2">↑↓</kbd>
+                        Navigate
+                    </span>
+                    <span>
+                        <kbd className="px-2 py-1 bg-muted border border-border mr-2">Enter</kbd>
+                        Select
+                    </span>
+                    <span>
+                        <kbd className="px-2 py-1 bg-muted border border-border mr-2">Esc</kbd>
+                        Close
+                    </span>
                 </div>
             </DialogContent>
         </Dialog>

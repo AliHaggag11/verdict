@@ -73,21 +73,23 @@ export function InviteDialog({ workspaceId, onMemberInvited }: InviteDialogProps
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                <Button className="gap-2">
+                <Button className="gap-2 bg-foreground text-background hover:bg-destructive font-mono uppercase tracking-widest text-xs">
                     <UserPlus className="h-4 w-4" />
                     Invite Member
                 </Button>
             </DialogTrigger>
             <DialogContent>
                 <DialogHeader>
-                    <DialogTitle>Invite team member</DialogTitle>
+                    <DialogTitle>Invite Team Member</DialogTitle>
                     <DialogDescription>
                         Invite a new member to this workspace. They'll receive an email invitation.
                     </DialogDescription>
                 </DialogHeader>
-                <div className="space-y-4">
-                    <div>
-                        <Label htmlFor="email">Email address</Label>
+                <div className="space-y-6">
+                    <div className="space-y-2">
+                        <Label htmlFor="email" className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
+                            Email address
+                        </Label>
                         <Input
                             id="email"
                             type="email"
@@ -98,27 +100,30 @@ export function InviteDialog({ workspaceId, onMemberInvited }: InviteDialogProps
                                 setError("");
                             }}
                             disabled={loading}
+                            className="bg-transparent border-border focus:border-foreground"
                         />
                     </div>
-                    <div>
-                        <Label htmlFor="role">Role</Label>
+                    <div className="space-y-2">
+                        <Label htmlFor="role" className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
+                            Role
+                        </Label>
                         <Select value={role} onValueChange={(value: "ADMIN" | "MEMBER") => setRole(value)}>
-                            <SelectTrigger id="role" disabled={loading}>
+                            <SelectTrigger id="role" disabled={loading} className="bg-transparent border-border">
                                 <SelectValue />
                             </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="MEMBER">
+                            <SelectContent className="border-border bg-background">
+                                <SelectItem value="MEMBER" className="focus:bg-foreground focus:text-background">
                                     <div>
-                                        <div className="font-medium">Member</div>
-                                        <div className="text-xs text-muted-foreground">
+                                        <div className="font-black uppercase text-sm">Member</div>
+                                        <div className="text-xs text-muted-foreground font-mono">
                                             Can view and comment on projects
                                         </div>
                                     </div>
                                 </SelectItem>
-                                <SelectItem value="ADMIN">
+                                <SelectItem value="ADMIN" className="focus:bg-foreground focus:text-background">
                                     <div>
-                                        <div className="font-medium">Admin</div>
-                                        <div className="text-xs text-muted-foreground">
+                                        <div className="font-black uppercase text-sm">Admin</div>
+                                        <div className="text-xs text-muted-foreground font-mono">
                                             Can manage members and projects
                                         </div>
                                     </div>
@@ -127,14 +132,23 @@ export function InviteDialog({ workspaceId, onMemberInvited }: InviteDialogProps
                         </Select>
                     </div>
                     {error && (
-                        <p className="text-sm text-destructive">{error}</p>
+                        <p className="text-sm text-destructive font-mono uppercase">{error}</p>
                     )}
                 </div>
-                <DialogFooter>
-                    <Button variant="outline" onClick={() => setOpen(false)} disabled={loading}>
+                <DialogFooter className="pt-6 border-t border-border">
+                    <Button
+                        variant="outline"
+                        onClick={() => setOpen(false)}
+                        disabled={loading}
+                        className="font-mono uppercase tracking-widest text-xs border-border hover:bg-foreground hover:text-background"
+                    >
                         Cancel
                     </Button>
-                    <Button onClick={handleInvite} disabled={loading}>
+                    <Button
+                        onClick={handleInvite}
+                        disabled={loading}
+                        className="gap-2 bg-destructive text-destructive-foreground hover:bg-foreground hover:text-background font-mono uppercase tracking-widest text-xs"
+                    >
                         {loading ? (
                             <>
                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />

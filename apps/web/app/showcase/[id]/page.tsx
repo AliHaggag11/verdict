@@ -128,19 +128,19 @@ export default function PublicProjectPage() {
     return (
         <div className="min-h-screen bg-background">
             {/* Header */}
-            <header className="border-b bg-card sticky top-0 z-50 backdrop-blur">
-                <div className="container mx-auto px-4 py-4">
+            <header className="border-b border-border sticky top-0 z-50 bg-background">
+                <div className="container mx-auto px-8 py-4">
                     <div className="flex items-center justify-between">
-                        <Link href="/showcase" className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground transition-colors">
+                        <Link href="/showcase" className="inline-flex items-center text-xs font-mono uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors">
                             <ArrowLeft className="mr-2 h-4 w-4" />
-                            Back to Showcase
+                            Back
                         </Link>
                         <Button
                             variant="outline"
                             size="sm"
                             onClick={handleUpvote}
                             disabled={upvoting}
-                            className="gap-2"
+                            className="gap-2 font-mono uppercase tracking-wider text-xs rounded-none border-border hover:bg-foreground hover:text-background"
                         >
                             <ChevronUp className="h-4 w-4" />
                             {publicData?.upvotes || 0}
@@ -149,105 +149,99 @@ export default function PublicProjectPage() {
                 </div>
             </header>
 
-            <div className="container max-w-5xl mx-auto px-4 py-8 space-y-8">
-                {/* Hero Section */}
-                <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 p-8 text-white shadow-2xl">
-                    <div className="relative z-10 space-y-4">
-                        <div className="flex items-start justify-between gap-4">
-                            <div className="flex gap-4 flex-1">
-                                <div className="h-20 w-20 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center text-white font-bold text-3xl shadow-xl flex-shrink-0 border-2 border-white/30">
-                                    {project.name.charAt(0)}
-                                </div>
-                                <div className="flex-1">
-                                    <h1 className="text-4xl font-bold tracking-tight mb-2">{project.name}</h1>
-                                    <p className="text-white/90 text-lg mb-3">{project.rawIdea}</p>
-                                    <div className="flex items-center gap-3 flex-wrap">
-                                        {project.tags?.map((tag: string) => (
-                                            <Badge key={tag} variant="secondary" className="bg-white/20 text-white border-white/30">
-                                                #{tag}
-                                            </Badge>
-                                        ))}
-                                    </div>
-                                </div>
+            <div className="container max-w-5xl mx-auto px-8 py-12 space-y-12">
+                {/* Header */}
+                <div className="border-b border-border pb-8">
+                    <div className="flex items-start justify-between gap-8">
+                        <div className="flex-1">
+                            <div className="flex items-center gap-3 mb-4">
+                                <div className="h-px w-12 bg-destructive" />
+                                <span className="text-xs font-mono uppercase tracking-[0.3em] text-muted-foreground">
+                                    Project
+                                </span>
                             </div>
-                            {project.verdictScore && (
-                                <div className="text-center bg-white/20 backdrop-blur rounded-xl p-4 border-2 border-white/30">
-                                    <div className="text-5xl font-bold">{project.verdictScore}</div>
-                                    <div className="text-sm text-white/80 mt-1">Verdict Score</div>
+                            <h1 className="text-4xl font-black uppercase tracking-tighter mb-4">{project.name}</h1>
+                            <p className="text-sm text-muted-foreground leading-relaxed mb-6 font-mono">
+                                {project.rawIdea}
+                            </p>
+                            {project.tags?.length > 0 && (
+                                <div className="flex items-center gap-2 flex-wrap">
+                                    {project.tags.map((tag: string) => (
+                                        <span key={tag} className="px-2 py-1 text-[10px] font-mono uppercase tracking-wider border border-border">
+                                            {tag}
+                                        </span>
+                                    ))}
                                 </div>
                             )}
                         </div>
 
-                        {/* Founder Info */}
-                        <div className="flex items-center gap-3 pt-4 border-t border-white/20">
-                            <Avatar className="h-10 w-10 border-2 border-white/30">
-                                <AvatarFallback className="bg-white/20 text-white">{project.user?.name?.charAt(0) || 'U'}</AvatarFallback>
-                            </Avatar>
-                            <div>
-                                <div className="text-sm text-white/70">Created by</div>
-                                <Link
-                                    href={`/founders/${project.user?.id}`}
-                                    className="font-semibold hover:underline"
-                                >
-                                    {project.user?.name || 'Anonymous'}
-                                </Link>
+                        {/* Score Panel */}
+                        {project.verdictScore && (
+                            <div className="border border-border p-6 text-center">
+                                <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-3">
+                                    Score
+                                </div>
+                                <div className="text-5xl font-black font-mono">
+                                    {project.verdictScore}
+                                </div>
                             </div>
-                        </div>
+                        )}
                     </div>
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
+
+                    {/* Founder Info */}
+                    <div className="flex items-center gap-3 mt-6 pt-6 border-t border-border">
+                        <span className="text-xs text-muted-foreground font-mono uppercase tracking-wider">
+                            By
+                        </span>
+                        <Link
+                            href={`/founders/${project.user?.id}`}
+                            className="text-sm font-mono font-bold hover:text-destructive transition-colors"
+                        >
+                            {project.user?.name || 'Anonymous'}
+                        </Link>
+                    </div>
                 </div>
 
                 {/* Key Metrics */}
                 {analysis && (
-                    <div className="grid md:grid-cols-3 gap-4">
-                        <Card>
-                            <CardContent className="pt-6">
-                                <div className="flex items-center justify-between mb-2">
-                                    <span className="text-sm text-muted-foreground">Confidence</span>
-                                    <Brain className="h-4 w-4 text-blue-500" />
-                                </div>
-                                <div className="text-3xl font-bold mb-2">{analysis.confidenceScore}%</div>
-                                <Progress value={analysis.confidenceScore} className="h-2" />
-                            </CardContent>
-                        </Card>
+                    <div className="grid md:grid-cols-3 gap-0 border border-border">
+                        <div className="p-6 border-r border-border">
+                            <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-4">Confidence</div>
+                            <div className="text-4xl font-black font-mono mb-3">{analysis.confidenceScore}%</div>
+                            <div className="h-1 bg-border">
+                                <div className="h-full bg-foreground" style={{ width: `${analysis.confidenceScore}%` }} />
+                            </div>
+                        </div>
 
                         {diff && (
-                            <Card>
-                                <CardContent className="pt-6">
-                                    <div className="flex items-center justify-between mb-2">
-                                        <span className="text-sm text-muted-foreground">Sustainability</span>
-                                        <Shield className="h-4 w-4 text-green-500" />
-                                    </div>
-                                    <div className="text-3xl font-bold mb-2">{diff.sustainabilityScore}%</div>
-                                    <Progress value={diff.sustainabilityScore} className="h-2" />
-                                </CardContent>
-                            </Card>
+                            <div className="p-6 border-r border-border">
+                                <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-4">Sustainability</div>
+                                <div className="text-4xl font-black font-mono mb-3">{diff.sustainabilityScore}%</div>
+                                <div className="h-1 bg-border">
+                                    <div className="h-full bg-foreground" style={{ width: `${diff.sustainabilityScore}%` }} />
+                                </div>
+                            </div>
                         )}
 
-                        <Card>
-                            <CardContent className="pt-6">
-                                <div className="flex items-center justify-between mb-2">
-                                    <span className="text-sm text-muted-foreground">Recommendation</span>
-                                    <Award className="h-4 w-4 text-amber-500" />
-                                </div>
-                                <Badge
-                                    variant={project.recommendation === 'PROCEED' ? 'default' : project.recommendation === 'VALIDATE' ? 'secondary' : 'destructive'}
-                                    className="text-lg px-3 py-1"
-                                >
-                                    {project.recommendation || 'PENDING'}
-                                </Badge>
-                            </CardContent>
-                        </Card>
+                        <div className="p-6">
+                            <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-4">Verdict</div>
+                            <div className={`text-lg font-mono font-black uppercase px-3 py-2 border inline-block ${project.recommendation === 'PROCEED' ? 'border-proceed text-proceed' :
+                                    project.recommendation === 'VALIDATE' ? 'border-yellow-500 text-yellow-500' :
+                                        'border-destructive text-destructive'
+                                }`}>
+                                {project.recommendation || 'PENDING'}
+                            </div>
+                        </div>
                     </div>
                 )}
 
                 {/* Main Content Tabs */}
                 <Tabs defaultValue="analysis" className="w-full">
-                    <TabsList className="grid w-full grid-cols-4">
-                        <TabsTrigger value="analysis">Analysis</TabsTrigger>
-                        <TabsTrigger value="competition">Competition</TabsTrigger>
-                        <TabsTrigger value="strategy">Strategy</TabsTrigger>
-                        <TabsTrigger value="execution">Execution</TabsTrigger>
+                    <TabsList className="bg-transparent border border-border p-0 h-auto grid w-full grid-cols-4">
+                        <TabsTrigger value="analysis" className="font-mono uppercase tracking-wider text-xs data-[state=active]:bg-foreground data-[state=active]:text-background rounded-none px-6 py-3 border-r border-border">Analysis</TabsTrigger>
+                        <TabsTrigger value="competition" className="font-mono uppercase tracking-wider text-xs data-[state=active]:bg-foreground data-[state=active]:text-background rounded-none px-6 py-3 border-r border-border">Competition</TabsTrigger>
+                        <TabsTrigger value="strategy" className="font-mono uppercase tracking-wider text-xs data-[state=active]:bg-foreground data-[state=active]:text-background rounded-none px-6 py-3 border-r border-border">Strategy</TabsTrigger>
+                        <TabsTrigger value="execution" className="font-mono uppercase tracking-wider text-xs data-[state=active]:bg-foreground data-[state=active]:text-background rounded-none px-6 py-3">Execution</TabsTrigger>
                     </TabsList>
 
                     {/* Analysis Tab */}
@@ -518,29 +512,28 @@ export default function PublicProjectPage() {
                 </Tabs>
 
                 {/* CTA Section */}
-                <Card className="bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-indigo-950 dark:to-purple-950 border-indigo-200 dark:border-indigo-800">
-                    <CardContent className="pt-6">
-                        <div className="text-center space-y-4">
-                            <h3 className="text-2xl font-bold">Want to validate your own idea?</h3>
-                            <p className="text-muted-foreground text-lg">
-                                Get AI-powered analysis, competitive insights, and execution roadmaps for your startup.
-                            </p>
-                            <div className="flex gap-3 justify-center pt-2">
-                                <Link href="/register">
-                                    <Button size="lg" className="gap-2 text-lg px-8">
-                                        Start Free Analysis
-                                        <ExternalLink className="h-5 w-5" />
-                                    </Button>
-                                </Link>
-                                <Link href="/showcase">
-                                    <Button size="lg" variant="outline" className="text-lg px-8">
-                                        Explore More Projects
-                                    </Button>
-                                </Link>
-                            </div>
+                <div className="border-t border-border pt-8 mt-8">
+                    <div className="text-center space-y-4">
+                        <div className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
+                            Get Started
                         </div>
-                    </CardContent>
-                </Card>
+                        <p className="text-muted-foreground max-w-md mx-auto">
+                            Validate your own idea with AI-powered analysis.
+                        </p>
+                        <div className="flex gap-3 justify-center pt-2">
+                            <Link href="/register">
+                                <Button>
+                                    Start Analysis
+                                </Button>
+                            </Link>
+                            <Link href="/showcase">
+                                <Button variant="outline">
+                                    Browse Projects
+                                </Button>
+                            </Link>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     );

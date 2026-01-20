@@ -4,19 +4,8 @@ import { useEffect, useState } from 'react';
 import { api, getToken } from '@/lib/api';
 import { CreatePostDialog } from '@/components/community/create-post-dialog';
 import { Button } from '@/components/ui/button';
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardFooter,
-    CardHeader,
-    CardTitle,
-} from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Loader2, MessageSquare, Flame, Filter } from 'lucide-react';
+import { Loader2, MessageSquare, Filter } from 'lucide-react';
 import Link from 'next/link';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { formatDistanceToNow } from 'date-fns';
 
 export default function CommunityPage() {
@@ -44,12 +33,23 @@ export default function CommunityPage() {
         }
     };
 
+    const categories = ['ALL', 'GENERAL', 'SAAS', 'HARDWARE', 'MARKETPLACE', 'ROAST_MY_IDEA'];
+
     return (
         <div className="container max-w-5xl py-8 space-y-8">
-            <div className="flex flex-col md:flex-row justify-between items-start gap-4 md:items-center">
+            {/* Header - Brutalist */}
+            <div className="flex flex-col md:flex-row justify-between items-start gap-4 md:items-center border-b border-border pb-8">
                 <div>
-                    <h1 className="text-3xl font-bold tracking-tight">Founder Community</h1>
-                    <p className="text-muted-foreground mt-1">
+                    <div className="flex items-center gap-3 mb-2">
+                        <div className="h-px w-12 bg-destructive" />
+                        <span className="text-xs text-muted-foreground tracking-[0.3em] font-mono uppercase">
+                            Connect & Learn
+                        </span>
+                    </div>
+                    <h1 className="text-5xl font-black uppercase tracking-tighter">
+                        Founder Community
+                    </h1>
+                    <p className="text-muted-foreground mt-2 font-mono text-sm uppercase tracking-wider">
                         Connect, learn, and grow with other founders.
                     </p>
                 </div>
@@ -57,91 +57,83 @@ export default function CommunityPage() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-                {/* Sidebar / Filters */}
-                <div className="space-y-4">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="text-lg flex items-center gap-2">
-                                <Filter className="h-4 w-4" />
-                                Topics
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent className="p-2 pt-0">
-                            <div className="flex flex-col gap-1">
-                                {['ALL', 'GENERAL', 'SAAS', 'HARDWARE', 'MARKETPLACE', 'ROAST_MY_IDEA'].map((cat) => (
-                                    <Button
-                                        key={cat}
-                                        variant={category === cat ? "secondary" : "ghost"}
-                                        className="justify-start w-full text-left font-normal"
-                                        onClick={() => setCategory(cat)}
-                                    >
-                                        {cat === 'ROAST_MY_IDEA' ? '🔥 Roast My Idea' :
-                                            cat === 'ALL' ? 'All Topics' :
-                                                cat.charAt(0) + cat.slice(1).toLowerCase().replace('_', ' ')}
-                                    </Button>
-                                ))}
-                            </div>
-                        </CardContent>
-                    </Card>
+                {/* Sidebar - Brutalist */}
+                <div className="space-y-6">
+                    <div className="border border-border">
+                        <div className="p-4 border-b border-border flex items-center gap-2">
+                            <Filter className="h-4 w-4 text-destructive" />
+                            <h3 className="text-sm font-black uppercase">Topics</h3>
+                        </div>
+                        <div className="flex flex-col">
+                            {categories.map((cat, idx) => (
+                                <Button
+                                    key={cat}
+                                    variant="ghost"
+                                    className={`justify-start w-full text-left font-mono text-xs uppercase tracking-wider rounded-none h-auto py-3 px-4 ${idx < categories.length - 1 ? 'border-b border-border' : ''} ${category === cat ? 'bg-foreground text-background hover:bg-foreground hover:text-background' : 'hover:bg-muted'}`}
+                                    onClick={() => setCategory(cat)}
+                                >
+                                    {cat === 'ROAST_MY_IDEA' ? '🔥 Roast My Idea' :
+                                        cat === 'ALL' ? 'All Topics' :
+                                            cat.charAt(0) + cat.slice(1).toLowerCase().replace('_', ' ')}
+                                </Button>
+                            ))}
+                        </div>
+                    </div>
 
-                    <Card className="bg-gradient-to-br from-indigo-50 to-purple-50 border-none shadow-sm hidden md:block">
-                        <CardHeader>
-                            <CardTitle className="text-sm font-semibold text-indigo-700">Community Guidelines</CardTitle>
-                        </CardHeader>
-                        <CardContent className="text-sm text-indigo-600/80 space-y-2">
+                    <div className="border border-destructive p-4 hidden md:block">
+                        <h4 className="text-xs font-mono uppercase tracking-widest text-destructive mb-4">Community Guidelines</h4>
+                        <div className="space-y-2 text-sm text-muted-foreground font-mono">
                             <p>👋 Be kind and constructive.</p>
                             <p>🚫 No self-promotion spam.</p>
                             <p>🤝 Help others validating ideas.</p>
-                        </CardContent>
-                    </Card>
+                        </div>
+                    </div>
                 </div>
 
-                {/* Main Feed */}
-                <div className="md:col-span-3 space-y-4">
+                {/* Main Feed - Brutalist */}
+                <div className="md:col-span-3">
                     {loading ? (
                         <div className="py-20 flex justify-center">
                             <Loader2 className="h-10 w-10 animate-spin text-muted-foreground" />
                         </div>
                     ) : posts.length === 0 ? (
-                        <div className="text-center py-20 border rounded-lg bg-muted/20">
-                            <MessageSquare className="h-12 w-12 mx-auto text-muted-foreground mb-4 opacity-50" />
-                            <h3 className="text-lg font-medium">No discussions yet</h3>
-                            <p className="text-muted-foreground mb-4">Be the first to start a conversation!</p>
+                        <div className="border border-dashed border-border p-16 text-center">
+                            <MessageSquare className="h-12 w-12 mx-auto text-muted-foreground mb-4 opacity-20" />
+                            <h3 className="text-lg font-black uppercase mb-2">No discussions yet</h3>
+                            <p className="text-muted-foreground font-mono text-sm mb-4">Be the first to start a conversation!</p>
                         </div>
                     ) : (
-                        posts.map((post: any) => (
-                            <Link href={`/community/posts/${post.id}`} key={post.id} className="block">
-                                <Card className="hover:border-primary/50 transition-colors cursor-pointer">
-                                    <CardHeader className="pb-2">
+                        <div className="border border-border">
+                            {posts.map((post: any, idx: number) => (
+                                <Link href={`/community/posts/${post.id}`} key={post.id} className="block">
+                                    <div className={`p-6 hover:bg-muted/30 transition-colors ${idx < posts.length - 1 ? 'border-b border-border' : ''}`}>
                                         <div className="flex justify-between items-start gap-4">
-                                            <div className="space-y-1">
-                                                <CardTitle className="text-lg leading-tight group-hover:underline">
+                                            <div className="space-y-2">
+                                                <h3 className="text-lg font-black uppercase leading-tight hover:text-destructive transition-colors">
                                                     {post.title}
-                                                </CardTitle>
-                                                <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                                                    <Badge variant="outline" className="font-normal text-[10px] h-5 px-1.5">
+                                                </h3>
+                                                <div className="flex items-center gap-3 text-xs font-mono text-muted-foreground uppercase tracking-wider">
+                                                    <span className="px-2 py-0.5 border border-border">
                                                         {post.category}
-                                                    </Badge>
-                                                    <span>•</span>
+                                                    </span>
+                                                    <span>|</span>
                                                     <span>Posted by {post.user.name}</span>
-                                                    <span>•</span>
+                                                    <span>|</span>
                                                     <span>{formatDistanceToNow(new Date(post.createdAt))} ago</span>
                                                 </div>
+                                                <p className="text-sm text-muted-foreground line-clamp-2 mt-2">
+                                                    {post.content}
+                                                </p>
                                             </div>
                                             <div className="flex flex-col items-center gap-1 min-w-[3rem] text-muted-foreground">
                                                 <MessageSquare className="h-5 w-5" />
-                                                <span className="text-xs font-medium">{post._count.replies}</span>
+                                                <span className="text-xs font-mono font-bold">{post._count.replies}</span>
                                             </div>
                                         </div>
-                                    </CardHeader>
-                                    <CardContent>
-                                        <p className="text-sm text-muted-foreground line-clamp-2">
-                                            {post.content}
-                                        </p>
-                                    </CardContent>
-                                </Card>
-                            </Link>
-                        ))
+                                    </div>
+                                </Link>
+                            ))}
+                        </div>
                     )}
                 </div>
             </div>

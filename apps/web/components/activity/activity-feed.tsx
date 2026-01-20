@@ -11,8 +11,6 @@ import {
     History,
     Loader2,
 } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { api, getToken } from "@/lib/api";
 import { useWebSocket } from "@/hooks/use-websocket";
 
@@ -40,7 +38,7 @@ const activityConfig = {
     },
     ANALYSIS_COMPLETED: {
         icon: CheckCircle,
-        color: "text-green-500",
+        color: "text-proceed",
         label: "Analysis completed",
     },
     COMMENT_ADDED: {
@@ -60,7 +58,7 @@ const activityConfig = {
     },
     VERDICT_SCORE_UPDATED: {
         icon: TrendingUp,
-        color: "text-yellow-500",
+        color: "text-destructive",
         label: "Verdict score updated",
     },
     PROJECT_SHARED: {
@@ -95,7 +93,6 @@ export function ActivityFeed({ projectId }: ActivityFeedProps) {
         fetchActivities();
     }, [projectId]);
 
-    // Listen for new activities via WebSocket
     useEffect(() => {
         if (!socket) return;
 
@@ -166,61 +163,58 @@ export function ActivityFeed({ projectId }: ActivityFeedProps) {
 
     if (activities.length === 0) {
         return (
-            <Card>
-                <CardContent className="py-12 text-center">
-                    <FileText className="h-12 w-12 mx-auto mb-3 text-muted-foreground opacity-20" />
-                    <p className="text-muted-foreground">No activity yet</p>
-                    <p className="text-sm text-muted-foreground mt-1">
-                        Activity will appear here as you work on this project
-                    </p>
-                </CardContent>
-            </Card>
+            <div className="border border-dashed border-border p-12 text-center">
+                <FileText className="h-12 w-12 mx-auto mb-3 text-muted-foreground opacity-20" />
+                <p className="text-muted-foreground font-mono uppercase tracking-wider text-sm">No activity yet</p>
+                <p className="text-xs text-muted-foreground font-mono mt-1">
+                    Activity will appear here as you work on this project
+                </p>
+            </div>
         );
     }
 
     return (
-        <div className="space-y-4">
+        <div className="space-y-6">
             {isConnected && (
-                <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                    <div className="h-2 w-2 rounded-full bg-green-500 animate-pulse" />
+                <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-proceed">
+                    <div className="h-1.5 w-1.5 bg-proceed" />
                     Live updates enabled
                 </div>
             )}
 
-            <div className="space-y-3">
-                {activities.map((activity) => {
+            <div className="border border-border">
+                {activities.map((activity, idx) => {
                     const config = activityConfig[activity.type as keyof typeof activityConfig] || {
                         icon: FileText,
-                        color: "text-gray-500",
+                        color: "text-muted-foreground",
                         label: activity.type,
                     };
                     const Icon = config.icon;
 
                     return (
-                        <Card key={activity.id} className="hover:border-foreground/20 transition-colors">
-                            <CardContent className="py-3">
-                                <div className="flex items-start gap-3">
-                                    <div className={`mt-0.5 ${config.color}`}>
-                                        <Icon className="h-5 w-5" />
-                                    </div>
-                                    <div className="flex-1 min-w-0">
-                                        <p className="text-sm">
-                                            <span className="font-medium">{activity.user.name}</span>
-                                            {" "}
-                                            <span className="text-muted-foreground">
-                                                {getActivityDescription(activity)}
-                                            </span>
-                                        </p>
-                                        <p className="text-xs text-muted-foreground mt-1">
-                                            {formatTimestamp(activity.createdAt)}
-                                        </p>
-                                    </div>
-                                    <Badge variant="outline" className="text-xs">
-                                        {config.label}
-                                    </Badge>
-                                </div>
-                            </CardContent>
-                        </Card>
+                        <div
+                            key={activity.id}
+                            className={`p-4 flex items-start gap-4 hover:bg-muted/30 transition-colors ${idx < activities.length - 1 ? 'border-b border-border' : ''}`}
+                        >
+                            <div className={`mt-0.5 ${config.color}`}>
+                                <Icon className="h-5 w-5" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                                <p className="text-sm">
+                                    <span className="font-black uppercase">{activity.user.name}</span>
+                                    {" "}
+                                    <span className="text-muted-foreground">
+                                        {getActivityDescription(activity)}
+                                    </span>
+                                </p>
+                                <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider mt-1">
+                                    {formatTimestamp(activity.createdAt)}
+                                </p>
+                            </div>
+                            <span className="px-2 py-1 text-[10px] font-mono uppercase tracking-wider border border-border shrink-0">
+                                {config.label}
+                            </span>
+                        </div>
                     );
                 })}
             </div>

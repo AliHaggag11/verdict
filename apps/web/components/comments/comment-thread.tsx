@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react";
 import { MessageSquare, Trash2 } from "lucide-react";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { CommentInput } from "./comment-input";
 import { api, getToken } from "@/lib/api";
@@ -30,7 +29,6 @@ export function CommentThread({ projectId, section, readOnly }: CommentThreadPro
     const [loading, setLoading] = useState(true);
     const [typingUsers, setTypingUsers] = useState<Set<string>>(new Set());
 
-    // WebSocket for real-time updates
     const { isConnected, emitCommentDeleted } = useWebSocket({
         projectId,
         onCommentAdded: (comment) => {
@@ -94,14 +92,15 @@ export function CommentThread({ projectId, section, readOnly }: CommentThreadPro
     };
 
     if (loading) {
-        return <div>Loading comments...</div>;
+        return <div className="text-muted-foreground font-mono text-sm uppercase tracking-wider">Loading comments...</div>;
     }
 
     return (
-        <div className="space-y-4">
+        <div className="space-y-6">
             {isConnected && (
-                <div className="text-xs text-green-600 dark:text-green-400">
-                    ● Live updates enabled
+                <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-proceed">
+                    <div className="h-1.5 w-1.5 bg-proceed" />
+                    Live updates enabled
                 </div>
             )}
 
@@ -113,56 +112,53 @@ export function CommentThread({ projectId, section, readOnly }: CommentThreadPro
             />
 
             {typingUsers.size > 0 && (
-                <div className="text-sm text-muted-foreground italic">
+                <div className="text-sm text-muted-foreground font-mono italic">
                     {Array.from(typingUsers).join(", ")} {typingUsers.size === 1 ? 'is' : 'are'} typing...
                 </div>
             )}
 
-            <div className="space-y-3">
+            <div className="space-y-0 border border-border">
                 {comments.length === 0 ? (
-                    <Card>
-                        <CardContent className="py-8 text-center text-muted-foreground">
-                            <MessageSquare className="h-12 w-12 mx-auto mb-2 opacity-50" />
-                            <p>No comments yet. Be the first to comment!</p>
-                        </CardContent>
-                    </Card>
+                    <div className="p-12 text-center">
+                        <MessageSquare className="h-12 w-12 mx-auto mb-4 text-muted-foreground opacity-20" />
+                        <p className="text-muted-foreground font-mono uppercase tracking-wider text-sm">No comments yet. Be the first to comment!</p>
+                    </div>
                 ) : (
-                    comments.map((comment) => (
-                        <Card key={comment.id}>
-                            <CardHeader className="pb-3">
-                                <div className="flex items-start justify-between">
-                                    <div>
-                                        <p className="font-medium">{comment.user.name}</p>
-                                        <p className="text-xs text-muted-foreground">
-                                            {new Date(comment.createdAt).toLocaleString()}
-                                        </p>
-                                    </div>
-                                    {!readOnly && (
-                                        <Button
-                                            variant="ghost"
-                                            size="icon"
-                                            onClick={() => deleteComment(comment.id)}
-                                        >
-                                            <Trash2 className="h-4 w-4" />
-                                        </Button>
-                                    )}
+                    comments.map((comment, idx) => (
+                        <div key={comment.id} className={`${idx < comments.length - 1 ? 'border-b border-border' : ''}`}>
+                            <div className="p-4 flex items-start justify-between">
+                                <div>
+                                    <p className="font-black uppercase text-sm">{comment.user.name}</p>
+                                    <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">
+                                        {new Date(comment.createdAt).toLocaleString()}
+                                    </p>
                                 </div>
-                            </CardHeader>
-                            <CardContent>
-                                <p className="whitespace-pre-wrap">{comment.content}</p>
+                                {!readOnly && (
+                                    <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        onClick={() => deleteComment(comment.id)}
+                                        className="hover:bg-destructive hover:text-destructive-foreground"
+                                    >
+                                        <Trash2 className="h-4 w-4" />
+                                    </Button>
+                                )}
+                            </div>
+                            <div className="px-4 pb-4">
+                                <p className="whitespace-pre-wrap text-sm">{comment.content}</p>
 
                                 {comment.replies && comment.replies.length > 0 && (
-                                    <div className="mt-4 ml-6 space-y-2 border-l-2 pl-4">
+                                    <div className="mt-4 ml-4 space-y-2 border-l-2 border-destructive pl-4">
                                         {comment.replies.map((reply) => (
                                             <div key={reply.id} className="text-sm">
-                                                <p className="font-medium">{reply.user.name}</p>
+                                                <p className="font-bold uppercase text-xs">{reply.user.name}</p>
                                                 <p className="text-muted-foreground">{reply.content}</p>
                                             </div>
                                         ))}
                                     </div>
                                 )}
-                            </CardContent>
-                        </Card>
+                            </div>
+                        </div>
                     ))
                 )}
             </div>

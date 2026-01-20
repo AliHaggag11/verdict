@@ -41,6 +41,7 @@ export const createProjectSchema = z.object({
     industry: z.string().optional(),
     constraints: z.string().optional(),
     revenueIntent: z.string().optional(),
+    workspaceId: z.string().optional(),
 });
 
 export const updateProjectSchema = createProjectSchema.partial();

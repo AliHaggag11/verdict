@@ -57,7 +57,10 @@ export function AddCompetitorDialog({ projectId, onSuccess, disabled }: AddCompe
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                <Button size="sm" className="gap-2" disabled={disabled}>
+                <Button
+                    className="gap-2 bg-foreground text-background hover:bg-destructive font-mono uppercase tracking-widest text-xs"
+                    disabled={disabled}
+                >
                     <Plus className="h-4 w-4" />
                     Add Competitor
                 </Button>
@@ -69,49 +72,70 @@ export function AddCompetitorDialog({ projectId, onSuccess, disabled }: AddCompe
                         AI will analyze this competitor and assess threat level
                     </DialogDescription>
                 </DialogHeader>
-                <form onSubmit={handleSubmit} className="space-y-4">
-                    <div>
-                        <Label htmlFor="name">Competitor Name *</Label>
+                <form onSubmit={handleSubmit} className="space-y-6">
+                    <div className="space-y-2">
+                        <Label htmlFor="name" className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
+                            Competitor Name *
+                        </Label>
                         <Input
                             id="name"
                             value={formData.name}
                             onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                             required
+                            className="bg-transparent border-border focus:border-foreground"
                         />
                     </div>
-                    <div>
-                        <Label htmlFor="description">Description *</Label>
+                    <div className="space-y-2">
+                        <Label htmlFor="description" className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
+                            Description *
+                        </Label>
                         <Textarea
                             id="description"
                             value={formData.description}
                             onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                             rows={3}
                             required
+                            className="bg-transparent border-border focus:border-foreground resize-none"
                         />
                     </div>
-                    <div>
-                        <Label htmlFor="website">Website</Label>
+                    <div className="space-y-2">
+                        <Label htmlFor="website" className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
+                            Website
+                        </Label>
                         <Input
                             id="website"
                             type="url"
                             value={formData.website}
                             onChange={(e) => setFormData({ ...formData, website: e.target.value })}
+                            className="bg-transparent border-border focus:border-foreground"
                         />
                     </div>
-                    <div>
-                        <Label htmlFor="pricing">Pricing</Label>
+                    <div className="space-y-2">
+                        <Label htmlFor="pricing" className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
+                            Pricing
+                        </Label>
                         <Input
                             id="pricing"
                             value={formData.pricing}
                             onChange={(e) => setFormData({ ...formData, pricing: e.target.value })}
                             placeholder="e.g., Free tier, Pro at $9.99/month"
+                            className="bg-transparent border-border focus:border-foreground"
                         />
                     </div>
-                    <div className="flex gap-2 justify-end">
-                        <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+                    <div className="flex gap-3 justify-end pt-4 border-t border-border">
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => setOpen(false)}
+                            className="font-mono uppercase tracking-widest text-xs border-border hover:bg-foreground hover:text-background"
+                        >
                             Cancel
                         </Button>
-                        <Button type="submit" disabled={loading} className="gap-2">
+                        <Button
+                            type="submit"
+                            disabled={loading}
+                            className="gap-2 bg-destructive text-destructive-foreground hover:bg-foreground hover:text-background font-mono uppercase tracking-widest text-xs"
+                        >
                             {loading && <Loader2 className="h-4 w-4 animate-spin" />}
                             Add & Analyze
                         </Button>

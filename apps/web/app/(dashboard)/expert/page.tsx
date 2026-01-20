@@ -1,14 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
 import { api, getToken } from "@/lib/api";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Loader2, Clock, AlertCircle, Settings, ClipboardList, Briefcase } from "lucide-react";
+import { Loader2, Clock, AlertCircle, Settings, ClipboardList, Briefcase, ChevronRight } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ExpertProfileSettings } from "@/components/expert/profile-settings";
 import { ExpertBookings } from "@/components/expert/expert-bookings";
@@ -53,117 +51,136 @@ export default function ExpertDashboardPage() {
     if (loading) {
         return (
             <div className="flex items-center justify-center min-h-[400px]">
-                <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                <div className="text-muted-foreground font-mono text-sm animate-pulse uppercase tracking-wider">
+                    Loading reviews...
+                </div>
             </div>
         );
     }
 
     return (
-        <div className="space-y-6">
-            <div>
-                <h1 className="text-2xl font-semibold">Expert Dashboard</h1>
-                <p className="text-muted-foreground">Review projects submitted for expert feedback</p>
+        <div className="space-y-12">
+            {/* Header */}
+            <div className="border-b border-border pb-8">
+                <div className="flex items-center gap-3 mb-4">
+                    <div className="h-px w-12 bg-destructive" />
+                    <span className="text-xs text-muted-foreground tracking-[0.3em] font-mono uppercase">
+                        Expert Portal
+                    </span>
+                </div>
+                <h1 className="text-5xl font-black text-foreground tracking-tighter uppercase">
+                    EXPERT DASHBOARD
+                </h1>
+                <p className="text-muted-foreground font-mono text-sm mt-4 uppercase tracking-wider">
+                    Review projects submitted for expert feedback
+                </p>
             </div>
 
-            <Tabs defaultValue="reviews" className="space-y-4">
-                <TabsList>
-                    <TabsTrigger value="reviews" className="gap-2">
+            <Tabs defaultValue="reviews" className="space-y-8">
+                <TabsList className="bg-transparent border border-border p-0 h-auto">
+                    <TabsTrigger
+                        value="reviews"
+                        className="gap-2 font-mono uppercase tracking-wider text-xs data-[state=active]:bg-foreground data-[state=active]:text-background rounded-none px-6 py-3"
+                    >
                         <ClipboardList className="h-4 w-4" /> Pending Reviews
                     </TabsTrigger>
-                    <TabsTrigger value="bookings" className="gap-2">
+                    <TabsTrigger
+                        value="bookings"
+                        className="gap-2 font-mono uppercase tracking-wider text-xs data-[state=active]:bg-foreground data-[state=active]:text-background rounded-none px-6 py-3 border-l border-border"
+                    >
                         <Briefcase className="h-4 w-4" /> Marketplace Bookings
                     </TabsTrigger>
-                    <TabsTrigger value="profile" className="gap-2">
+                    <TabsTrigger
+                        value="profile"
+                        className="gap-2 font-mono uppercase tracking-wider text-xs data-[state=active]:bg-foreground data-[state=active]:text-background rounded-none px-6 py-3 border-l border-border"
+                    >
                         <Settings className="h-4 w-4" /> Marketplace Profile
                     </TabsTrigger>
                 </TabsList>
 
-                <TabsContent value="reviews" className="space-y-4">
+                <TabsContent value="reviews" className="space-y-6">
                     {reviews.length === 0 ? (
-                        <Card>
-                            <CardContent className="py-12 text-center">
-                                <Clock className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-                                <h3 className="text-lg font-medium mb-2">No pending reviews</h3>
-                                <p className="text-muted-foreground">
-                                    Check back later for new review requests
-                                </p>
-                            </CardContent>
-                        </Card>
+                        <div className="border border-border p-16 text-center">
+                            <Clock className="h-12 w-12 mx-auto text-muted-foreground mb-6" />
+                            <h3 className="text-xl font-black uppercase mb-2">No Pending Reviews</h3>
+                            <p className="text-muted-foreground font-mono text-sm uppercase tracking-wider">
+                                Check back later for new review requests
+                            </p>
+                        </div>
                     ) : (
-                        <div className="space-y-4">
-                            {reviews.map((review) => (
-                                <Card key={review.id}>
-                                    <CardHeader>
-                                        <div className="flex items-start justify-between">
-                                            <div>
-                                                <CardTitle className="text-lg">{review.project.name}</CardTitle>
-                                                <CardDescription>
-                                                    Submitted by {review.project.user.name} on{" "}
-                                                    {new Date(review.createdAt).toLocaleDateString()}
-                                                </CardDescription>
-                                            </div>
-                                            <div className="flex items-center gap-2">
-                                                <Badge
-                                                    variant={
-                                                        review.priority === "urgent" ? "destructive" :
-                                                            review.priority === "high" ? "risk-high" : "outline"
-                                                    }
-                                                >
-                                                    {review.priority} priority
-                                                </Badge>
-                                                <Badge variant="outline">{review.status}</Badge>
-                                            </div>
-                                        </div>
-                                    </CardHeader>
-                                    <CardContent className="space-y-4">
+                        <div className="border border-border">
+                            {reviews.map((review, index) => (
+                                <div
+                                    key={review.id}
+                                    className={`p-8 ${index !== reviews.length - 1 ? 'border-b border-border' : ''}`}
+                                >
+                                    <div className="flex items-start justify-between mb-6">
                                         <div>
-                                            <p className="text-sm text-muted-foreground mb-1">Idea Summary</p>
+                                            <h3 className="text-lg font-black uppercase">{review.project.name}</h3>
+                                            <p className="text-xs text-muted-foreground font-mono mt-1 uppercase tracking-wider">
+                                                Submitted by {review.project.user.name} on {new Date(review.createdAt).toLocaleDateString()}
+                                            </p>
+                                        </div>
+                                        <div className="flex items-center gap-3">
+                                            <span className={`px-3 py-1 border font-mono text-xs uppercase tracking-wider ${review.priority === "urgent" ? "border-destructive text-destructive" :
+                                                    review.priority === "high" ? "border-yellow-500 text-yellow-500" : "border-border text-muted-foreground"
+                                                }`}>
+                                                {review.priority} priority
+                                            </span>
+                                            <span className="px-3 py-1 border border-border font-mono text-xs uppercase tracking-wider text-muted-foreground">
+                                                {review.status}
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <div className="space-y-4 mb-6">
+                                        <div>
+                                            <p className="text-xs text-muted-foreground font-mono uppercase tracking-wider mb-2">Idea Summary</p>
                                             <p className="text-sm line-clamp-3">{review.project.rawIdea}</p>
                                         </div>
 
                                         {review.requestNote && (
                                             <div>
-                                                <p className="text-sm text-muted-foreground mb-1">Founder&apos;s Note</p>
-                                                <p className="text-sm bg-muted p-3 rounded">{review.requestNote}</p>
+                                                <p className="text-xs text-muted-foreground font-mono uppercase tracking-wider mb-2">Founder&apos;s Note</p>
+                                                <p className="text-sm bg-muted p-4 border-l-2 border-border">{review.requestNote}</p>
                                             </div>
                                         )}
 
                                         {review.project.ideaAnalysis && (
-                                            <div className="flex items-center gap-2 text-sm">
+                                            <div className="flex items-center gap-2 text-sm font-mono">
                                                 <AlertCircle className="h-4 w-4 text-muted-foreground" />
-                                                <span>AI Confidence: {review.project.ideaAnalysis.confidenceScore}%</span>
+                                                <span className="uppercase tracking-wider">AI Confidence: {review.project.ideaAnalysis.confidenceScore}%</span>
                                             </div>
                                         )}
+                                    </div>
 
-                                        <Separator />
-
-                                        <div className="flex gap-2">
-                                            <Button
-                                                size="sm"
-                                                onClick={async () => {
-                                                    if (review.status === 'PENDING') {
-                                                        await api(`/expert/reviews/${review.id}/start`, {
-                                                            method: 'POST',
-                                                            token: getToken() || undefined
-                                                        });
-                                                    }
-                                                    router.push(`/expert/review/${review.id}`);
-                                                }}
-                                            >
-                                                {review.status === 'IN_PROGRESS' ? 'Continue Review' : 'Start Review'}
-                                            </Button>
-                                            <Button
-                                                size="sm"
-                                                variant="outline"
-                                                asChild
-                                            >
-                                                <Link href={`/projects/${review.project.id}`}>
-                                                    View Full Project
-                                                </Link>
-                                            </Button>
-                                        </div>
-                                    </CardContent>
-                                </Card>
+                                    <div className="flex gap-3 pt-6 border-t border-border">
+                                        <Button
+                                            onClick={async () => {
+                                                if (review.status === 'PENDING') {
+                                                    await api(`/expert/reviews/${review.id}/start`, {
+                                                        method: 'POST',
+                                                        token: getToken() || undefined
+                                                    });
+                                                }
+                                                router.push(`/expert/review/${review.id}`);
+                                            }}
+                                            className="bg-destructive text-destructive-foreground hover:bg-foreground hover:text-background font-mono uppercase tracking-widest"
+                                        >
+                                            {review.status === 'IN_PROGRESS' ? 'Continue Review' : 'Start Review'}
+                                            <ChevronRight className="h-4 w-4 ml-2" />
+                                        </Button>
+                                        <Button
+                                            variant="outline"
+                                            asChild
+                                            className="border-border hover:bg-foreground hover:text-background font-mono uppercase tracking-widest"
+                                        >
+                                            <Link href={`/projects/${review.project.id}`}>
+                                                View Full Project
+                                            </Link>
+                                        </Button>
+                                    </div>
+                                </div>
                             ))}
                         </div>
                     )}

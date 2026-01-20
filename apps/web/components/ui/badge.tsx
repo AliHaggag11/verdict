@@ -3,30 +3,61 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const badgeVariants = cva(
-    "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
+    "inline-flex items-center border px-2 py-0.5 text-xs font-medium transition-colors focus:outline-none focus:ring-1 focus:ring-ring",
     {
         variants: {
             variant: {
+                // Core variants - restrained
                 default:
-                    "border-transparent bg-primary text-primary-foreground hover:bg-primary/80",
+                    "border-border bg-muted text-foreground",
                 secondary:
-                    "border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80",
-                success: "border-transparent bg-green-500 text-white hover:bg-green-500/80",
+                    "border-transparent bg-secondary text-secondary-foreground",
                 destructive:
-                    "border-transparent bg-destructive text-destructive-foreground hover:bg-destructive/80",
-                outline: "text-foreground",
-                // Risk variants
-                "risk-low": "border-green-200 bg-green-50 text-green-700",
-                "risk-medium": "border-amber-200 bg-amber-50 text-amber-700",
-                "risk-high": "border-red-200 bg-red-50 text-red-700",
-                // Recommendation variants
-                proceed: "border-green-300 bg-green-100 text-green-800",
-                validate: "border-amber-300 bg-amber-100 text-amber-800",
-                stop: "border-red-300 bg-red-100 text-red-800",
+                    "border-transparent bg-destructive/20 text-destructive",
+                outline:
+                    "border-border text-muted-foreground bg-transparent",
+                ghost:
+                    "border-transparent bg-transparent text-muted-foreground",
+
+                // Semantic risk variants - muted, professional
+                "risk-low":
+                    "border-risk-low/30 bg-risk-low/10 text-risk-low",
+                "risk-medium":
+                    "border-risk-medium/30 bg-risk-medium/10 text-risk-medium",
+                "risk-high":
+                    "border-risk-high/30 bg-risk-high/10 text-risk-high",
+
+                // Recommendation variants - clear semantic meaning
+                proceed:
+                    "border-recommendation-proceed/30 bg-recommendation-proceed/10 text-recommendation-proceed font-semibold uppercase tracking-wider",
+                validate:
+                    "border-recommendation-validate/30 bg-recommendation-validate/10 text-recommendation-validate font-semibold uppercase tracking-wider",
+                stop:
+                    "border-recommendation-stop/30 bg-recommendation-stop/10 text-recommendation-stop font-semibold uppercase tracking-wider",
+
+                // Status variants
+                pending:
+                    "border-muted-foreground/30 bg-muted text-muted-foreground uppercase tracking-wider",
+                active:
+                    "border-foreground/20 bg-foreground/5 text-foreground uppercase tracking-wider",
+
+                // Confidence variants
+                "confidence-high":
+                    "border-confidence-high/30 bg-confidence-high/10 text-confidence-high font-mono",
+                "confidence-medium":
+                    "border-confidence-medium/30 bg-confidence-medium/10 text-confidence-medium font-mono",
+                "confidence-low":
+                    "border-confidence-low/30 bg-confidence-low/10 text-confidence-low font-mono",
             },
+            size: {
+                default: "px-2 py-0.5 text-xs",
+                sm: "px-1.5 py-0.5 text-2xs",
+                lg: "px-3 py-1 text-sm",
+            }
         },
         defaultVariants: {
             variant: "default",
+            size: "default",
         },
     }
 );
@@ -35,9 +66,9 @@ export interface BadgeProps
     extends React.HTMLAttributes<HTMLDivElement>,
     VariantProps<typeof badgeVariants> { }
 
-function Badge({ className, variant, ...props }: BadgeProps) {
+function Badge({ className, variant, size, ...props }: BadgeProps) {
     return (
-        <div className={cn(badgeVariants({ variant }), className)} {...props} />
+        <div className={cn(badgeVariants({ variant, size }), className)} {...props} />
     );
 }
 

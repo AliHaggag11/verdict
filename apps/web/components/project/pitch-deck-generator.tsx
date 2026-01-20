@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { Loader2, Wand2, Download, Save, Presentation } from "lucide-react";
@@ -52,7 +51,6 @@ export function PitchDeckGenerator({ projectId }: PitchDeckGeneratorProps) {
             const res = await api<PitchDeck[]>(`/projects/${projectId}/pitch-decks`, { token });
             if (res.success && res.data && res.data.length > 0) {
                 setDeck(res.data[0]);
-                // Set initial theme if valid
                 if (res.data[0].template && PITCH_DECK_THEMES[res.data[0].template]) {
                     setSelectedTheme(res.data[0].template as PitchDeckTheme);
                 }
@@ -136,18 +134,13 @@ export function PitchDeckGenerator({ projectId }: PitchDeckGeneratorProps) {
 
         const themeConfig = getThemeConfig(selectedTheme);
 
-        // Add Slides
         deck.slides.forEach((slide) => {
             const pptSlide = pres.addSlide();
-
-            // Background
             pptSlide.background = { color: themeConfig.colors.background.replace('#', '') };
 
-            // Determine Font (Simplified mapping)
             const headingFont = themeConfig.fonts.heading.includes('serif') ? 'Georgia' : 'Arial';
             const bodyFont = 'Arial';
 
-            // Title
             pptSlide.addText(slide.title, {
                 x: 0.5, y: 0.5, w: '90%', h: 1,
                 fontSize: 32,
@@ -157,7 +150,6 @@ export function PitchDeckGenerator({ projectId }: PitchDeckGeneratorProps) {
                 align: themeConfig.layout.titleAlign
             });
 
-            // Content Text
             if (slide.content.text) {
                 pptSlide.addText(slide.content.text, {
                     x: 0.5, y: 1.5, w: '90%', h: 1.5,
@@ -168,7 +160,6 @@ export function PitchDeckGenerator({ projectId }: PitchDeckGeneratorProps) {
                 });
             }
 
-            // Bullet Points
             if (slide.content.bulletPoints && slide.content.bulletPoints.length > 0) {
                 pptSlide.addText(slide.content.bulletPoints.map(bp => `${bp}`).join('\n'), {
                     x: 0.5, y: slide.content.text ? 3 : 1.5, w: '90%', h: 4,
@@ -180,7 +171,6 @@ export function PitchDeckGenerator({ projectId }: PitchDeckGeneratorProps) {
                 });
             }
 
-            // Notes
             if (slide.notes) {
                 pptSlide.addNotes(slide.notes);
             }
@@ -193,31 +183,41 @@ export function PitchDeckGenerator({ projectId }: PitchDeckGeneratorProps) {
     if (loading) return <div className="p-8"><Loader2 className="h-8 w-8 animate-spin mx-auto text-muted-foreground" /></div>;
 
     return (
-        <div className="space-y-6">
-            <div className="flex justify-between items-start">
+        <div className="space-y-8">
+            {/* Header - Brutalist */}
+            <div className="flex justify-between items-start border-b border-border pb-6">
                 <div>
-                    <h2 className="text-2xl font-semibold tracking-tight">Pitch Deck Generator</h2>
-                    <p className="text-muted-foreground">Turn your project analysis into an investor-ready presentation.</p>
+                    <h2 className="text-xl font-black uppercase tracking-tight">Pitch Deck Generator</h2>
+                    <p className="text-sm text-muted-foreground font-mono uppercase tracking-wider mt-1">Turn your project analysis into an investor-ready presentation.</p>
                 </div>
                 <div className="flex gap-2 items-center">
                     {deck && (
                         <>
                             <Select value={selectedTheme} onValueChange={(v) => setSelectedTheme(v as PitchDeckTheme)}>
-                                <SelectTrigger className="w-[180px]">
+                                <SelectTrigger className="w-[180px] border-border font-mono text-xs uppercase">
                                     <SelectValue placeholder="Select Theme" />
                                 </SelectTrigger>
                                 <SelectContent>
                                     {Object.values(PITCH_DECK_THEMES).map(t => (
-                                        <SelectItem key={t.name} value={t.name}>{t.label}</SelectItem>
+                                        <SelectItem key={t.name} value={t.name} className="font-mono text-xs uppercase">{t.label}</SelectItem>
                                     ))}
                                 </SelectContent>
                             </Select>
-                            <Button variant="outline" onClick={handleSave} disabled={saving}>
-                                {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+                            <Button
+                                variant="outline"
+                                onClick={handleSave}
+                                disabled={saving}
+                                className="gap-2 font-mono uppercase tracking-widest text-xs border-border hover:bg-foreground hover:text-background"
+                            >
+                                {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
                                 Save Changes
                             </Button>
-                            <Button variant="outline" onClick={exportToPPTX}>
-                                <Download className="mr-2 h-4 w-4" /> Export PPTX
+                            <Button
+                                variant="outline"
+                                onClick={exportToPPTX}
+                                className="gap-2 font-mono uppercase tracking-widest text-xs border-border hover:bg-foreground hover:text-background"
+                            >
+                                <Download className="h-4 w-4" /> Export PPTX
                             </Button>
                         </>
                     )}
@@ -225,41 +225,43 @@ export function PitchDeckGenerator({ projectId }: PitchDeckGeneratorProps) {
             </div>
 
             {!deck ? (
-                <div className="text-center py-24 border rounded-lg bg-muted/20">
-                    <Presentation className="h-16 w-16 mx-auto text-muted-foreground mb-4 opacity-50" />
-                    <h3 className="text-xl font-medium mb-2">Generate Your Deck</h3>
-                    <p className="text-muted-foreground mb-6 max-w-sm mx-auto">
+                <div className="border border-dashed border-border p-16 text-center">
+                    <Presentation className="h-16 w-16 mx-auto text-muted-foreground opacity-20 mb-4" />
+                    <h3 className="text-xl font-black uppercase mb-2">Generate Your Deck</h3>
+                    <p className="text-muted-foreground font-mono text-sm mb-8 max-w-sm mx-auto">
                         AI will draft 10 slides covering your Problem, Solution, Market, and Business Model.
                     </p>
-                    <div className="flex justify-center gap-4 mb-6">
+                    <div className="flex justify-center gap-4 mb-8">
                         <Select value={structure} onValueChange={(v: any) => setStructure(v)}>
-                            <SelectTrigger className="w-[200px] bg-background">
+                            <SelectTrigger className="w-[200px] border-border font-mono text-xs uppercase">
                                 <SelectValue placeholder="Select Audience" />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="VC">Feature-Led (VC)</SelectItem>
-                                <SelectItem value="ANGEL">Vision-Led (Angel)</SelectItem>
-                                <SelectItem value="ACCELERATOR">Demo Day (Accelerator)</SelectItem>
+                                <SelectItem value="VC" className="font-mono text-xs uppercase">Feature-Led (VC)</SelectItem>
+                                <SelectItem value="ANGEL" className="font-mono text-xs uppercase">Vision-Led (Angel)</SelectItem>
+                                <SelectItem value="ACCELERATOR" className="font-mono text-xs uppercase">Demo Day (Accelerator)</SelectItem>
                             </SelectContent>
                         </Select>
                     </div>
-                    <Button onClick={handleGenerate} disabled={generating} size="lg">
-                        {generating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Wand2 className="mr-2 h-4 w-4" />}
+                    <Button
+                        onClick={handleGenerate}
+                        disabled={generating}
+                        className="gap-2 font-mono uppercase tracking-widest bg-destructive text-destructive-foreground hover:bg-foreground hover:text-background"
+                    >
+                        {generating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wand2 className="h-4 w-4" />}
                         Generate Pitch Deck
                     </Button>
                 </div>
             ) : (
                 <div className="grid gap-8">
                     {deck.slides.map((slide, i) => (
-                        <Card key={i} className="overflow-hidden">
-                            <CardHeader className="bg-muted/30 border-b py-3">
-                                <div className="flex justify-between items-center">
-                                    <div className="text-sm font-medium text-muted-foreground">Slide {i + 1}: {slide.type}</div>
-                                </div>
-                            </CardHeader>
-                            <CardContent className="p-6 grid md:grid-cols-2 gap-6">
+                        <div key={i} className="border border-border">
+                            <div className="p-4 border-b border-border flex justify-between items-center">
+                                <span className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Slide {i + 1}: {slide.type}</span>
+                            </div>
+                            <div className="p-6 grid md:grid-cols-2 gap-6">
                                 <div className="space-y-4">
-                                    <div className="border rounded-lg overflow-hidden shadow-sm">
+                                    <div className="border border-border overflow-hidden">
                                         <SlideRenderer
                                             slide={slide}
                                             theme={getThemeConfig(selectedTheme)}
@@ -270,16 +272,16 @@ export function PitchDeckGenerator({ projectId }: PitchDeckGeneratorProps) {
 
                                 <div className="space-y-4">
                                     <div className="space-y-2">
-                                        <label className="text-xs font-medium">Speaker Notes (Editable)</label>
+                                        <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Speaker Notes (Editable)</label>
                                         <Textarea
                                             value={slide.notes}
                                             onChange={(e) => updateSlide(i, 'notes', e.target.value)}
-                                            className="h-32 font-mono text-sm"
+                                            className="h-32 font-mono text-sm bg-transparent border-border focus:border-destructive rounded-none"
                                         />
                                     </div>
                                 </div>
-                            </CardContent>
-                        </Card>
+                            </div>
+                        </div>
                     ))}
                 </div>
             )}

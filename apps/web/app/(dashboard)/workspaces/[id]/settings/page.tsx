@@ -2,7 +2,6 @@
 
 import { use, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -101,15 +100,17 @@ export default function WorkspaceSettingsPage({ params }: { params: Promise<{ id
     if (loading) {
         return (
             <div className="flex items-center justify-center min-h-[400px]">
-                <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                <div className="text-muted-foreground font-mono text-sm animate-pulse uppercase tracking-wider">
+                    Loading workspace...
+                </div>
             </div>
         );
     }
 
     if (!workspace) {
         return (
-            <div className="text-center py-12">
-                <p className="text-muted-foreground">Workspace not found</p>
+            <div className="border border-border p-16 text-center">
+                <p className="text-muted-foreground font-mono uppercase tracking-wider">Workspace not found</p>
             </div>
         );
     }
@@ -118,36 +119,59 @@ export default function WorkspaceSettingsPage({ params }: { params: Promise<{ id
     const currentUserRole = currentMember?.role || "MEMBER";
 
     return (
-        <div className="space-y-6">
-            <div className="flex items-center gap-4">
-                <Button variant="ghost" size="sm" onClick={() => router.back()}>
+        <div className="space-y-12">
+            {/* Header */}
+            <div className="border-b border-border pb-8">
+                <Button
+                    variant="ghost"
+                    onClick={() => router.back()}
+                    className="mb-6 font-mono uppercase tracking-widest text-xs hover:bg-foreground hover:text-background -ml-4"
+                >
                     <ArrowLeft className="h-4 w-4 mr-2" />
                     Back
                 </Button>
-                <div>
-                    <h1 className="text-2xl font-semibold">Workspace Settings</h1>
-                    <p className="text-muted-foreground">Manage your workspace and team members</p>
+                <div className="flex items-center gap-3 mb-4">
+                    <div className="h-px w-12 bg-destructive" />
+                    <span className="text-xs text-muted-foreground tracking-[0.3em] font-mono uppercase">
+                        Settings
+                    </span>
                 </div>
+                <h1 className="text-5xl font-black text-foreground tracking-tighter uppercase">
+                    WORKSPACE SETTINGS
+                </h1>
+                <p className="text-muted-foreground font-mono text-sm mt-4 uppercase tracking-wider">
+                    Manage your workspace and team members
+                </p>
             </div>
 
-            <Card>
-                <CardHeader>
-                    <CardTitle>Workspace Details</CardTitle>
-                    <CardDescription>Update your workspace name and settings</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                    <div>
-                        <Label htmlFor="workspace-name">Workspace Name</Label>
-                        <div className="flex gap-2">
+            {/* Workspace Details */}
+            <div className="border border-border">
+                <div className="p-8 border-b border-border">
+                    <h2 className="text-lg font-black uppercase">Workspace Details</h2>
+                    <p className="text-muted-foreground font-mono text-xs uppercase tracking-wider mt-1">
+                        Update your workspace name and settings
+                    </p>
+                </div>
+                <div className="p-8">
+                    <div className="space-y-4">
+                        <Label htmlFor="workspace-name" className="text-xs uppercase tracking-widest text-muted-foreground font-mono">
+                            Workspace Name
+                        </Label>
+                        <div className="flex gap-4">
                             <Input
                                 id="workspace-name"
                                 value={workspaceName}
                                 onChange={(e) => setWorkspaceName(e.target.value)}
                                 placeholder="My Workspace"
                                 disabled={currentUserRole !== "OWNER" && currentUserRole !== "ADMIN"}
+                                className="bg-transparent border-border focus:border-foreground font-mono flex-1"
                             />
                             {(currentUserRole === "OWNER" || currentUserRole === "ADMIN") && (
-                                <Button onClick={handleSave} disabled={saving || workspaceName === workspace.name}>
+                                <Button
+                                    onClick={handleSave}
+                                    disabled={saving || workspaceName === workspace.name}
+                                    className="bg-foreground text-background hover:bg-destructive font-mono uppercase tracking-widest"
+                                >
                                     {saving ? (
                                         <>
                                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -163,25 +187,25 @@ export default function WorkspaceSettingsPage({ params }: { params: Promise<{ id
                             )}
                         </div>
                     </div>
-                </CardContent>
-            </Card>
+                </div>
+            </div>
 
-            <Card>
-                <CardHeader>
+            {/* Team Members */}
+            <div className="border border-border">
+                <div className="p-8 border-b border-border">
                     <div className="flex items-center justify-between">
                         <div>
-                            <CardTitle>Team Members</CardTitle>
-                            <CardDescription>
-                                Manage who has access to this workspace ({workspace.members.length} member
-                                {workspace.members.length !== 1 ? "s" : ""})
-                            </CardDescription>
+                            <h2 className="text-lg font-black uppercase">Team Members</h2>
+                            <p className="text-muted-foreground font-mono text-xs uppercase tracking-wider mt-1">
+                                Manage who has access to this workspace ({workspace.members.length} member{workspace.members.length !== 1 ? "s" : ""})
+                            </p>
                         </div>
                         {(currentUserRole === "OWNER" || currentUserRole === "ADMIN") && (
                             <InviteDialog workspaceId={workspaceId} onMemberInvited={loadWorkspace} />
                         )}
                     </div>
-                </CardHeader>
-                <CardContent>
+                </div>
+                <div className="p-8">
                     <MemberList
                         workspaceId={workspaceId}
                         members={workspace.members}
@@ -191,8 +215,8 @@ export default function WorkspaceSettingsPage({ params }: { params: Promise<{ id
                         onMemberRemoved={loadWorkspace}
                         onRoleUpdated={loadWorkspace}
                     />
-                </CardContent>
-            </Card>
+                </div>
+            </div>
         </div>
     );
 }

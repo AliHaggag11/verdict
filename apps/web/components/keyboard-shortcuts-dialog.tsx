@@ -21,9 +21,8 @@ export function KeyboardShortcutsDialog() {
         <>
             <Button
                 variant="ghost"
-                size="sm"
                 onClick={() => setOpen(true)}
-                className="gap-2"
+                className="gap-2 font-mono uppercase tracking-widest text-xs hover:bg-foreground hover:text-background"
                 data-shortcuts-trigger
             >
                 <Keyboard className="h-4 w-4" />
@@ -39,22 +38,22 @@ export function KeyboardShortcutsDialog() {
                         </DialogDescription>
                     </DialogHeader>
 
-                    <div className="space-y-2">
+                    <div className="space-y-0 border border-border">
                         {KEYBOARD_SHORTCUTS.map((shortcut, index) => (
                             <div
                                 key={index}
-                                className="flex items-center justify-between py-2 border-b last:border-0"
+                                className="flex items-center justify-between px-4 py-3 border-b border-border last:border-0 hover:bg-muted transition-colors"
                             >
-                                <span className="text-sm">{shortcut.description}</span>
-                                <kbd className="px-2 py-1 text-xs font-semibold text-muted-foreground bg-muted border border-border rounded">
+                                <span className="text-sm font-mono uppercase tracking-wider">{shortcut.description}</span>
+                                <kbd className="px-3 py-1 text-xs font-mono uppercase bg-muted text-muted-foreground border border-border">
                                     {isMac ? shortcut.key : shortcut.windows}
                                 </kbd>
                             </div>
                         ))}
                     </div>
 
-                    <div className="text-xs text-muted-foreground text-center pt-2">
-                        Press <kbd className="px-1 py-0.5 bg-muted border rounded">?</kbd> anytime to see this dialog
+                    <div className="text-xs text-muted-foreground text-center pt-4 font-mono uppercase tracking-wider">
+                        Press <kbd className="px-2 py-1 bg-muted border border-border mx-1">?</kbd> anytime to see this dialog
                     </div>
                 </DialogContent>
             </Dialog>

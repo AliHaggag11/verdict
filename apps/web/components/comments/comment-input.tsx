@@ -28,7 +28,6 @@ export function CommentInput({ projectId, section = "GENERAL", parentId, onComme
 
     const { emitTypingStart, emitTypingStop, emitCommentAdded } = useWebSocket({ projectId });
 
-    // Typing indicator with debounce
     useEffect(() => {
         if (content.length > 0) {
             if (!isTyping) {
@@ -39,7 +38,7 @@ export function CommentInput({ projectId, section = "GENERAL", parentId, onComme
             const timer = setTimeout(() => {
                 setIsTyping(false);
                 emitTypingStop();
-            }, 3000); // Stop after 3 seconds of no typing
+            }, 3000);
 
             return () => clearTimeout(timer);
         } else {
@@ -50,15 +49,12 @@ export function CommentInput({ projectId, section = "GENERAL", parentId, onComme
         }
     }, [content]);
 
-    // Detect @ mentions
     useEffect(() => {
-        console.log('Mention detection:', { content, cursorPosition, showMentions });
         const textBeforeCursor = content.slice(0, cursorPosition);
         const lastAtIndex = textBeforeCursor.lastIndexOf('@');
 
         if (lastAtIndex !== -1) {
             const textAfterAt = textBeforeCursor.slice(lastAtIndex + 1);
-            console.log('Found @ at index:', lastAtIndex, 'text after:', textAfterAt);
             if (!textAfterAt.includes(' ') && !textAfterAt.includes('\n')) {
                 setMentionSearch(textAfterAt);
                 setShowMentions(true);
@@ -67,7 +63,6 @@ export function CommentInput({ projectId, section = "GENERAL", parentId, onComme
                     const rect = textareaRef.current.getBoundingClientRect();
                     setMentionPosition({ top: rect.bottom + 5, left: rect.left });
                 }
-                console.log('Showing mentions dropdown');
                 return;
             }
         }
@@ -147,7 +142,7 @@ export function CommentInput({ projectId, section = "GENERAL", parentId, onComme
                         setCursorPosition(target.selectionStart);
                     }}
                     placeholder={placeholder || (disabled ? "Commenting is disabled for this project" : "Add a comment... (use @name to mention)")}
-                    className="min-h-[80px]"
+                    className="min-h-[80px] bg-transparent border-border focus:border-destructive rounded-none font-mono text-sm"
                     disabled={disabled}
                     onKeyDown={(e) => {
                         if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && !disabled) {
@@ -162,6 +157,7 @@ export function CommentInput({ projectId, section = "GENERAL", parentId, onComme
                     onClick={handleSubmit}
                     disabled={!content.trim() || isSubmitting || disabled}
                     size="icon"
+                    className="bg-destructive text-destructive-foreground hover:bg-foreground hover:text-background rounded-none"
                 >
                     <Send className="h-4 w-4" />
                 </Button>

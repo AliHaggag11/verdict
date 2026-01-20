@@ -3,8 +3,6 @@
 import { useState, useEffect } from 'react';
 import { MilestoneCard } from '../execution/milestone-card';
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Wand2, Plus, Loader2, TrendingUp, AlertTriangle, CheckCircle } from "lucide-react";
 import { toast } from "sonner";
 import { api, getToken } from "@/lib/api";
@@ -89,7 +87,7 @@ export function ExecutionDashboard({ projectId }: ExecutionDashboardProps) {
             if (!res.success) throw new Error(res.error || 'Failed to generate report');
 
             toast.success("Weekly report generated!");
-            fetchExecution(); // Refresh data to show new report if needed
+            fetchExecution();
         } catch (error: any) {
             toast.error(error.message);
         } finally {
@@ -98,7 +96,6 @@ export function ExecutionDashboard({ projectId }: ExecutionDashboardProps) {
     };
 
     const handleTaskUpdate = async (taskId: string, status: string) => {
-        // Optimistic update
         const oldMilestones = JSON.parse(JSON.stringify(milestones));
         setMilestones(prev => prev.map((m: any) => ({
             ...m,
@@ -107,7 +104,7 @@ export function ExecutionDashboard({ projectId }: ExecutionDashboardProps) {
 
         try {
             const token = getToken();
-            if (!token) return; // Should handle auth error better ideally
+            if (!token) return;
 
             const res = await api(`/tasks/${taskId}`, {
                 method: 'PATCH',
@@ -122,135 +119,145 @@ export function ExecutionDashboard({ projectId }: ExecutionDashboardProps) {
     };
 
     if (loading) {
-        return <div className="flex justify-center p-8"><Loader2 className="animate-spin h-8 w-8 text-primary" /></div>;
+        return <div className="flex justify-center p-8"><Loader2 className="animate-spin h-8 w-8 text-muted-foreground" /></div>;
     }
 
     return (
-        <div className="space-y-6">
-            <div className="space-y-6">
-                <div className="flex justify-between items-start">
-                    <div>
-                        <h2 className="text-2xl font-semibold tracking-tight">Execution Plan</h2>
-                        <p className="text-muted-foreground">Turn your PRD into actionable sprints.</p>
+        <div className="space-y-8">
+            {/* Header - Brutalist */}
+            <div className="flex justify-between items-start border-b border-border pb-6">
+                <div>
+                    <h2 className="text-xl font-black uppercase tracking-tight">Execution Plan</h2>
+                    <p className="text-sm text-muted-foreground font-mono uppercase tracking-wider mt-1">Turn your PRD into actionable sprints.</p>
+                </div>
+                <div className="flex gap-2">
+                    <Button
+                        variant="outline"
+                        onClick={handleGenerateReport}
+                        disabled={generatingReport}
+                        className="gap-2 font-mono uppercase tracking-widest text-xs border-border hover:bg-foreground hover:text-background"
+                    >
+                        {generatingReport ? <Loader2 className="h-4 w-4 animate-spin" /> : <TrendingUp className="h-4 w-4" />}
+                        Generate Weekly Report
+                    </Button>
+                    <Button
+                        variant="outline"
+                        onClick={() => toast.info("Manual creation coming soon")}
+                        className="gap-2 font-mono uppercase tracking-widest text-xs border-border hover:bg-foreground hover:text-background"
+                    >
+                        <Plus className="h-4 w-4" />
+                        Add Milestone
+                    </Button>
+                    <Button
+                        onClick={handleGenerate}
+                        disabled={generating || milestones.length > 0}
+                        className="gap-2 font-mono uppercase tracking-widest text-xs bg-destructive text-destructive-foreground hover:bg-foreground hover:text-background"
+                    >
+                        {generating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wand2 className="h-4 w-4" />}
+                        Generate from PRD
+                    </Button>
+                </div>
+            </div>
+
+            {/* Health Metrics - Brutalist Grid */}
+            {health && (
+                <div className="grid md:grid-cols-4 gap-0 border border-border">
+                    <div className="p-6 border-r border-border">
+                        <div className="flex items-center justify-between mb-2">
+                            <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Status</p>
+                            {health.status === 'ON_TRACK' ? <CheckCircle className="h-4 w-4 text-proceed" /> :
+                                health.status === 'AT_RISK' ? <AlertTriangle className="h-4 w-4 text-yellow-500" /> :
+                                    <AlertTriangle className="h-4 w-4 text-destructive" />}
+                        </div>
+                        <p className={`text-2xl font-light font-mono uppercase ${health.status === 'ON_TRACK' ? 'text-proceed' : health.status === 'AT_RISK' ? 'text-yellow-500' : 'text-destructive'}`}>
+                            {health.status.replace('_', ' ')}
+                        </p>
+                        <p className="text-xs text-muted-foreground font-mono mt-2">{health.message}</p>
                     </div>
-                    <div className="flex gap-2">
-                        <Button variant="outline" onClick={handleGenerateReport} disabled={generatingReport} size="sm">
-                            {generatingReport ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <TrendingUp className="mr-2 h-4 w-4" />}
-                            Generate Weekly Report
-                        </Button>
-                        <Button variant="outline" onClick={() => toast.info("Manual creation coming soon")} size="sm">
-                            <Plus className="mr-2 h-4 w-4" /> Add Milestone
-                        </Button>
-                        <Button onClick={handleGenerate} disabled={generating || milestones.length > 0} size="sm">
-                            {generating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Wand2 className="mr-2 h-4 w-4" />}
-                            Generate from PRD
-                        </Button>
+                    <div className="p-6 border-r border-border">
+                        <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2">Total Tasks</p>
+                        <p className="text-4xl font-light font-mono">{health.total}</p>
+                    </div>
+                    <div className="p-6 border-r border-border">
+                        <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2">Completed</p>
+                        <p className="text-4xl font-light font-mono text-proceed">{health.completed}</p>
+                    </div>
+                    <div className="p-6">
+                        <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-2">Blocked</p>
+                        <p className="text-4xl font-light font-mono text-destructive">{health.blocked}</p>
                     </div>
                 </div>
+            )}
 
-                {health && (
-                    <div className="grid md:grid-cols-4 gap-4">
-                        <Card>
-                            <CardContent className="pt-6">
-                                <div className="flex items-center justify-between mb-2">
-                                    <p className="text-sm font-medium">Status</p>
-                                    {health.status === 'ON_TRACK' ? <CheckCircle className="h-4 w-4 text-green-500" /> :
-                                        health.status === 'AT_RISK' ? <AlertTriangle className="h-4 w-4 text-amber-500" /> :
-                                            <AlertTriangle className="h-4 w-4 text-red-500" />}
+            {/* Weekly Reports - Brutalist */}
+            {reports.length > 0 && (
+                <div className="space-y-4">
+                    <h3 className="text-lg font-black uppercase">Weekly Progress Reports</h3>
+                    <div className="grid md:grid-cols-2 gap-0 border border-border">
+                        {reports.filter((report, index, self) =>
+                            index === self.findIndex((t) => (
+                                new Date(t.weekEnding).toLocaleDateString() === new Date(report.weekEnding).toLocaleDateString()
+                            ))
+                        ).map((report, idx) => (
+                            <div key={report.id} className={`p-6 ${idx % 2 === 0 ? 'border-r border-border' : ''} ${idx < reports.length - 2 ? 'border-b border-border' : ''}`}>
+                                <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground mb-4">
+                                    Week Ending {new Date(report.weekEnding).toLocaleDateString()}
+                                </p>
+                                <div className="flex gap-6 font-mono text-sm mb-4">
+                                    <span className="text-proceed">✓ {report.tasksCompleted} Completed</span>
+                                    <span className="text-muted-foreground">• {report.tasksPlanned} Planned</span>
                                 </div>
-                                <div className="text-2xl font-bold">{health.status.replace('_', ' ')}</div>
-                                <p className="text-xs text-muted-foreground">{health.message}</p>
-                            </CardContent>
-                        </Card>
-                        <Card>
-                            <CardContent className="pt-6">
-                                <div className="text-sm font-medium mb-2">Total Tasks</div>
-                                <div className="text-2xl font-bold">{health.total}</div>
-                            </CardContent>
-                        </Card>
-                        <Card>
-                            <CardContent className="pt-6">
-                                <div className="text-sm font-medium mb-2">Completed</div>
-                                <div className="text-2xl font-bold">{health.completed}</div>
-                            </CardContent>
-                        </Card>
-                        <Card>
-                            <CardContent className="pt-6">
-                                <div className="text-sm font-medium mb-2">Blocked</div>
-                                <div className="text-2xl font-bold text-red-500">{health.blocked}</div>
-                            </CardContent>
-                        </Card>
-                    </div>
-                )}
-
-                {reports.length > 0 && (
-                    <div className="space-y-4">
-                        <h3 className="text-lg font-semibold">Weekly Progress Reports</h3>
-                        <div className="grid md:grid-cols-2 gap-4">
-                            {reports.filter((report, index, self) =>
-                                index === self.findIndex((t) => (
-                                    new Date(t.weekEnding).toLocaleDateString() === new Date(report.weekEnding).toLocaleDateString()
-                                ))
-                            ).map((report) => (
-                                <Card key={report.id}>
-                                    <CardHeader className="pb-2">
-                                        <CardTitle className="text-sm font-medium">
-                                            Week Ending {new Date(report.weekEnding).toLocaleDateString()}
-                                        </CardTitle>
-                                    </CardHeader>
-                                    <CardContent className="space-y-4 text-sm">
-                                        <div className="flex gap-4 text-muted-foreground">
-                                            <span>✓ {report.tasksCompleted} Completed</span>
-                                            <span>• {report.tasksPlanned} Planned</span>
+                                <div className="mb-4">
+                                    <div className="flex items-center gap-2 text-proceed text-xs font-mono uppercase tracking-wider mb-2">
+                                        <TrendingUp className="h-3 w-3" /> Wins
+                                    </div>
+                                    <ul className="list-disc list-inside text-sm text-muted-foreground space-y-1 pl-1">
+                                        {report.wins.map((win: string, i: number) => (
+                                            <li key={i}>{win}</li>
+                                        ))}
+                                    </ul>
+                                </div>
+                                {report.blockers.length > 0 && (
+                                    <div>
+                                        <div className="flex items-center gap-2 text-destructive text-xs font-mono uppercase tracking-wider mb-2">
+                                            <AlertTriangle className="h-3 w-3" /> Blockers
                                         </div>
-                                        <div>
-                                            <div className="font-medium text-green-600 mb-1 flex items-center gap-1">
-                                                <TrendingUp className="h-3 w-3" /> Wins
-                                            </div>
-                                            <ul className="list-disc list-inside text-muted-foreground pl-1">
-                                                {report.wins.map((win: string, i: number) => (
-                                                    <li key={i}>{win}</li>
-                                                ))}
-                                            </ul>
-                                        </div>
-                                        {report.blockers.length > 0 && (
-                                            <div>
-                                                <div className="font-medium text-red-600 mb-1 flex items-center gap-1">
-                                                    <AlertTriangle className="h-3 w-3" /> Blockers
-                                                </div>
-                                                <ul className="list-disc list-inside text-muted-foreground pl-1">
-                                                    {report.blockers.map((blocker: string, i: number) => (
-                                                        <li key={i}>{blocker}</li>
-                                                    ))}
-                                                </ul>
-                                            </div>
-                                        )}
-                                    </CardContent>
-                                </Card>
-                            ))}
-                        </div>
-                    </div>
-                )}
-
-                {milestones.length === 0 ? (
-                    <div className="text-center py-12 border rounded-lg bg-muted/20">
-                        <Wand2 className="h-12 w-12 mx-auto text-muted-foreground mb-4 opacity-50" />
-                        <h3 className="text-lg font-medium">No Milestones Yet</h3>
-                        <p className="text-muted-foreground mb-4 max-w-sm mx-auto">
-                            Generate a plan from your PRD to get started with suggested milestones and tasks.
-                        </p>
-                        <Button onClick={handleGenerate} disabled={generating}>
-                            {generating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Generate Plan"}
-                        </Button>
-                    </div>
-                ) : (
-                    <div className="grid gap-6">
-                        {milestones.map(m => (
-                            <MilestoneCard key={m.id} milestone={m} onTaskUpdate={handleTaskUpdate} />
+                                        <ul className="list-disc list-inside text-sm text-muted-foreground space-y-1 pl-1">
+                                            {report.blockers.map((blocker: string, i: number) => (
+                                                <li key={i}>{blocker}</li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                )}
+                            </div>
                         ))}
                     </div>
-                )}
-            </div>
+                </div>
+            )}
+
+            {/* Milestones */}
+            {milestones.length === 0 ? (
+                <div className="border border-dashed border-border p-16 text-center">
+                    <Wand2 className="h-12 w-12 mx-auto text-muted-foreground opacity-20 mb-4" />
+                    <h3 className="text-lg font-black uppercase mb-2">No Milestones Yet</h3>
+                    <p className="text-muted-foreground font-mono text-sm mb-8 max-w-sm mx-auto">
+                        Generate a plan from your PRD to get started with suggested milestones and tasks.
+                    </p>
+                    <Button
+                        onClick={handleGenerate}
+                        disabled={generating}
+                        className="gap-2 font-mono uppercase tracking-widest bg-destructive text-destructive-foreground hover:bg-foreground hover:text-background"
+                    >
+                        {generating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Generate Plan"}
+                    </Button>
+                </div>
+            ) : (
+                <div className="grid gap-6">
+                    {milestones.map(m => (
+                        <MilestoneCard key={m.id} milestone={m} onTaskUpdate={handleTaskUpdate} />
+                    ))}
+                </div>
+            )}
         </div>
     );
 }
